@@ -35,7 +35,7 @@ function makeShadowedText(
   return { shadow, main };
 }
 
-type GameState = 'sliding' | 'gameover';
+type GameState = 'intro' | 'sliding' | 'gameover';
 
 export class GameScene extends Phaser.Scene {
   private tower!: Tower;
@@ -190,11 +190,47 @@ export class GameScene extends Phaser.Scene {
 
     this.input.on('pointerdown', () => this.onTap());
 
-    this.startTimer();
-    this.spawnSlider();
     this.updateHUD();
-
     this.cameras.main.fadeIn(300, 245, 237, 224);
+
+    const isFirstPlay = !(this.scene.settings.data as any)?.skipIntro;
+    if (isFirstPlay) {
+      this.state = 'intro';
+      this.showIntro();
+    } else {
+      this.startTimer();
+      this.spawnSlider();
+    }
+  }
+
+  private showIntro(): void {
+    const w = DESIGN_WIDTH;
+    const h = DESIGN_HEIGHT;
+
+    const overlay = this.add.rectangle(w / 2, h / 2, w, h, 0x000000, 0.7);
+    overlay.setDepth(200);
+
+    const line1 = makeShadowedText(this, w / 2, h * 0.4, 28, 'Tap to stack the ingredients', '#ffffff', 4);
+    line1.shadow.setDepth(201); line1.main.setDepth(202);
+
+    const line2 = makeShadowedText(this, w / 2, h * 0.4 + s(42), 20, 'Build as many towers as you can!', '#ffd54f', 3);
+    line2.shadow.setDepth(201); line2.main.setDepth(202);
+
+    this.time.delayedCall(2500, () => {
+      this.tweens.add({
+        targets: [overlay, line1.main, line1.shadow, line2.main, line2.shadow],
+        alpha: 0,
+        duration: 400,
+        onComplete: () => {
+          overlay.destroy();
+          line1.main.destroy(); line1.shadow.destroy();
+          line2.main.destroy(); line2.shadow.destroy();
+          this.state = 'sliding';
+          this.startTimer();
+          this.spawnSlider();
+        },
+      });
+    });
   }
 
   update(_time: number, delta: number): void {
@@ -429,7 +465,7 @@ export class GameScene extends Phaser.Scene {
       btn.on('pointerup', () => {
         btn.setScale(btnScale);
         this.cameras.main.fadeOut(280, 0, 0, 0);
-        this.cameras.main.once('camerafadeoutcomplete', () => this.scene.restart());
+        this.cameras.main.once('camerafadeoutcomplete', () => this.scene.restart({ skipIntro: true }));
       });
       btn.on('pointerout', () => btn.setScale(btnScale));
     });
