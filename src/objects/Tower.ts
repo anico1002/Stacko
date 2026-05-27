@@ -2,57 +2,36 @@ import Phaser from 'phaser';
 import { Ingredient } from './Ingredient';
 import { IngredientDef } from '../config/foods';
 import { s } from '../main';
-import { SLIDE_GAP_ABOVE_STACK, SETTLE_FRAMES_REQUIRED } from '../config/constants';
+
+const SLIDE_GAP = 30;
 
 export class Tower {
   private pieces: Ingredient[] = [];
-  private settleCounter = 0;
   private readonly groundY: number;
   private readonly scene: Phaser.Scene;
+  private predictedTopY: number;
 
   constructor(scene: Phaser.Scene, groundY: number) {
     this.scene = scene;
     this.groundY = groundY;
+    this.predictedTopY = groundY;
   }
 
   placePiece(x: number, y: number, def: IngredientDef): Ingredient {
     const piece = new Ingredient(this.scene, x, y, def);
     this.pieces.push(piece);
-    this.settleCounter = 0;
+    this.predictedTopY -= s(def.height);
     return piece;
   }
 
   getNextSlideY(): number {
-    if (this.pieces.length === 0) {
-      return this.groundY - s(SLIDE_GAP_ABOVE_STACK);
-    }
-
-    let topY = this.groundY;
-    for (const piece of this.pieces) {
-      const py = piece.getTopY();
-      if (py < topY) topY = py;
-    }
-
-    return topY - s(SLIDE_GAP_ABOVE_STACK);
+    return this.predictedTopY - s(SLIDE_GAP);
   }
 
   update(): void {
     for (const piece of this.pieces) {
       piece.syncVisual();
     }
-  }
-
-  isLastPieceSettled(): boolean {
-    if (this.pieces.length === 0) return true;
-
-    const last = this.pieces[this.pieces.length - 1];
-    if (last.isSettled()) {
-      this.settleCounter++;
-    } else {
-      this.settleCounter = 0;
-    }
-
-    return this.settleCounter >= SETTLE_FRAMES_REQUIRED;
   }
 
   hasCollapsed(): boolean {
@@ -73,7 +52,7 @@ export class Tower {
       piece.destroy(this.scene);
     }
     this.pieces = [];
-    this.settleCounter = 0;
+    this.predictedTopY = this.groundY;
   }
 
   destroy(): void {
