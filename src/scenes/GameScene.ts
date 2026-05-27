@@ -89,7 +89,7 @@ export class GameScene extends Phaser.Scene {
     bg.setDepth(-1);
 
     // Physics bounds + ground
-    this.matter.world.setBounds(0, 0, w, h, s(20), true, true, false, true);
+    this.matter.world.setBounds(0, 0, w, h, s(20), false, false, false, true);
     this.matter.add.rectangle(w / 2, this.groundY + s(20), w, s(40), {
       isStatic: true, friction: 0.8, label: 'ground',
     });
@@ -133,22 +133,28 @@ export class GameScene extends Phaser.Scene {
     this.scoreShadow.setDepth(51);
     this.scoreMain.setDepth(51);
 
-    // Debug: tap score zone to skip ingredient
+    // Debug: tap score zone to skip to next food type
     const skipZone = this.add.zone(scoreX, barCenterY, barW * LEFT_DIVIDER_RATIO, barH);
     skipZone.setInteractive();
     skipZone.setDepth(55);
     skipZone.on('pointerup', () => {
       if (this.state === 'sliding') {
-        this.ingredientIndex++;
-        if (this.ingredientIndex >= this.currentRecipe.length) {
-          this.onItemComplete();
-        } else {
-          if (this.slider) { this.slider.drop(); this.slider = null; }
-          this.slideFromLeft = !this.slideFromLeft;
-          this.state = 'sliding';
-          this.spawnSlider();
-          this.updateHUD();
-        }
+        const ids = FOOD_TYPES.map(f => f.id);
+        const currentIdx = ids.indexOf(this.foodType.id);
+        const nextIdx = (currentIdx + 1) % ids.length;
+        const nextFood = FOOD_TYPES[nextIdx];
+
+        if (this.slider) { this.slider.drop(); this.slider = null; }
+        this.tower.clear();
+        this.foodType = nextFood;
+        this.currentRecipe = this.generateRecipe();
+        this.ingredientIndex = 0;
+        this.itemsCompleted = 0;
+        this.currentSpeed = s(nextFood.baseSpeed);
+        this.slideFromLeft = true;
+        this.resetTimer();
+        this.spawnSlider();
+        this.updateHUD();
       }
     });
 

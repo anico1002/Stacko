@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { Ingredient } from './Ingredient';
 import { IngredientDef } from '../config/foods';
-import { s } from '../main';
+import { s, DESIGN_WIDTH } from '../main';
 
 const SLIDE_GAP = 30;
 
@@ -37,8 +37,12 @@ export class Tower {
   hasCollapsed(): boolean {
     if (this.pieces.length < 2) return false;
 
+    const margin = s(50);
     for (const piece of this.pieces) {
-      if (piece.body.position.y > this.groundY + s(5)) return true;
+      const px = piece.body.position.x;
+      const py = piece.body.position.y;
+      if (py > this.groundY + s(5)) return true;
+      if (px < -margin || px > DESIGN_WIDTH + margin) return true;
     }
     return false;
   }
