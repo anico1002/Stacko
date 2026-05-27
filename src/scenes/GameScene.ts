@@ -35,7 +35,7 @@ function makeShadowedText(
   return { shadow, main };
 }
 
-type GameState = 'sliding' | 'settling' | 'gameover';
+type GameState = 'sliding' | 'gameover';
 
 export class GameScene extends Phaser.Scene {
   private tower!: Tower;
@@ -139,7 +139,7 @@ export class GameScene extends Phaser.Scene {
     skipZone.setInteractive();
     skipZone.setDepth(55);
     skipZone.on('pointerup', () => {
-      if (this.state === 'sliding' || this.state === 'settling') {
+      if (this.state === 'sliding') {
         this.ingredientIndex++;
         if (this.ingredientIndex >= this.currentRecipe.length) {
           this.onItemComplete();
@@ -206,12 +206,6 @@ export class GameScene extends Phaser.Scene {
     if (this.state === 'sliding' && this.slider) {
       this.slider.update(delta);
     }
-
-    if (this.state === 'settling') {
-      if (this.tower.isLastPieceSettled()) {
-        this.onPieceSettled();
-      }
-    }
   }
 
   private onTap(): void {
@@ -221,10 +215,7 @@ export class GameScene extends Phaser.Scene {
     const def = this.currentRecipe[this.ingredientIndex];
     this.tower.placePiece(pos.x, pos.y, def);
     this.slider = null;
-    this.state = 'settling';
-  }
 
-  private onPieceSettled(): void {
     this.ingredientIndex++;
 
     if (this.ingredientIndex >= this.currentRecipe.length) {
@@ -233,7 +224,6 @@ export class GameScene extends Phaser.Scene {
     }
 
     this.slideFromLeft = !this.slideFromLeft;
-    this.state = 'sliding';
     this.spawnSlider();
     this.updateHUD();
   }
