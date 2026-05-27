@@ -17,7 +17,7 @@ export class SplashScene extends Phaser.Scene {
 
     const btnY = h - s(85);
     const btn = this.add.image(w / 2, btnY, 'btn_play');
-    const btnScale = s(240) / btn.width;
+    const btnScale = s(300) / btn.width;
     btn.setScale(btnScale);
     btn.setInteractive({ useHandCursor: true });
 

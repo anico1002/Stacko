@@ -285,7 +285,7 @@ export class GameScene extends Phaser.Scene {
     const h = DESIGN_HEIGHT;
     saveBestScore(this.foodType.id, this.itemsCompleted);
 
-    const ut = makeShadowedText(this, w / 2, h / 2, 40, `NEW: ${nextFood.label}!`, '#4caf50');
+    const ut = makeShadowedText(this, w / 2, h / 2, 40, `NEW: ${nextFood.label}!`, '#ffd54f');
     ut.shadow.setDepth(200); ut.main.setDepth(201);
     ut.main.setAlpha(0); ut.shadow.setAlpha(0);
     ut.main.setScale(0.5); ut.shadow.setScale(0.5);
@@ -323,10 +323,13 @@ export class GameScene extends Phaser.Scene {
 
   private startTimer(): void {
     this.timerSeconds = this.foodType.timer;
+    this.updateHUD();
     this.timerEvent = this.time.addEvent({
       delay: 1000,
       callback: () => {
+        if (this.state === 'gameover') return;
         this.timerSeconds--;
+        if (this.timerSeconds < 0) this.timerSeconds = 0;
         this.updateHUD();
         if (this.timerSeconds <= 0) this.gameOver();
       },
@@ -335,7 +338,10 @@ export class GameScene extends Phaser.Scene {
   }
 
   private resetTimer(): void {
-    this.timerEvent?.destroy();
+    if (this.timerEvent) {
+      this.timerEvent.destroy();
+      this.timerEvent = null;
+    }
     this.startTimer();
   }
 
@@ -405,7 +411,7 @@ export class GameScene extends Phaser.Scene {
 
       const btnY = h * 0.58;
       const btn = this.add.image(w / 2, btnY, 'btn_retry');
-      const btnScale = s(200) / btn.width;
+      const btnScale = s(280) / btn.width;
       btn.setScale(btnScale);
       btn.setDepth(152);
       btn.setInteractive({ useHandCursor: true });
