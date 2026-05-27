@@ -297,7 +297,6 @@ export class GameScene extends Phaser.Scene {
     if (nextFood) {
       this.showUnlockTransition(nextFood);
     } else {
-      this.resetTimer();
       this.spawnSlider();
       this.updateHUD();
       this.state = 'sliding';
