@@ -8,8 +8,7 @@ export class Slider {
   private speed: number;
   private direction: number;
   private active = true;
-  private readonly minX: number;
-  private readonly maxX: number;
+  private pieceW: number;
 
   constructor(scene: Phaser.Scene, y: number, def: IngredientDef, speed: number, startFromLeft: boolean) {
     this.def = def;
@@ -18,11 +17,9 @@ export class Slider {
 
     const w = s(def.width);
     const h = s(def.height);
-    const margin = s(20);
-    this.minX = margin + w / 2;
-    this.maxX = DESIGN_WIDTH - margin - w / 2;
+    this.pieceW = w;
 
-    const startX = startFromLeft ? this.minX : this.maxX;
+    const startX = startFromLeft ? -w / 2 : DESIGN_WIDTH + w / 2;
 
     if (def.asset && scene.textures.exists(def.key)) {
       const img = scene.add.image(startX, y, def.key);
@@ -41,17 +38,12 @@ export class Slider {
   update(delta: number): void {
     if (!this.active) return;
 
-    const dx = this.speed * this.direction * (delta / 1000);
-    const newX = this.visual.x + dx;
+    this.visual.x += this.speed * this.direction * (delta / 1000);
 
-    if (newX >= this.maxX) {
-      this.visual.x = this.maxX;
-      this.direction = -1;
-    } else if (newX <= this.minX) {
-      this.visual.x = this.minX;
-      this.direction = 1;
-    } else {
-      this.visual.x = newX;
+    if (this.direction === 1 && this.visual.x > DESIGN_WIDTH + this.pieceW / 2) {
+      this.visual.x = -this.pieceW / 2;
+    } else if (this.direction === -1 && this.visual.x < -this.pieceW / 2) {
+      this.visual.x = DESIGN_WIDTH + this.pieceW / 2;
     }
   }
 

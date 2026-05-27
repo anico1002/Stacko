@@ -116,7 +116,7 @@ export function generateBurgerRecipe(layerCount: number): IngredientDef[] {
   }
 
   const midIndex = Math.floor(fillers.length / 2);
-  fillers.splice(midIndex, 0, { ...BURGER_BUN_BOTTOM, key: 'bread-dw-mid', label: 'Mid Bun' });
+  fillers.splice(midIndex, 0, { ...BURGER_BUN_BOTTOM, label: 'Mid Bun' });
 
   return [BURGER_BUN_BOTTOM, ...fillers, BURGER_BUN_TOP];
 }
@@ -135,7 +135,7 @@ const ICECREAM_FILLERS: IngredientDef[] = [
   { key: 'icecream-fresa-1',       label: 'Strawberry 2',   width: 155, height: 55, ...PH, color: 0xef5350, asset: 'assets/ingredients/icecream/fresa-1.png' },
   { key: 'icecream-pistacho',      label: 'Pistachio',      width: 150, height: 55, ...PH, color: 0x81c784, asset: 'assets/ingredients/icecream/pistacho.png' },
   { key: 'icecream-pistacho-top',  label: 'Pistachio Top',  width: 150, height: 55, ...PH, color: 0x66bb6a, asset: 'assets/ingredients/icecream/pistacho-toppings.png' },
-  { key: 'icecream-nata-pistacho', label: 'Cream Pistachio',width: 140, height: 55, ...PH, color: 0xc8e6c9, asset: 'assets/ingredients/icecream/nata-pistachio.png' },
+  { key: 'icecream-nata-pistacho', label: 'Cream Pistachio',width: 140, height: 55, ...PH, color: 0xc8e6c9, asset: 'assets/ingredients/icecream/nata-pistacho.png' },
   { key: 'icecream-blue',          label: 'Bubblegum',      width: 150, height: 55, ...PH, color: 0x42a5f5, asset: 'assets/ingredients/icecream/blue.png' },
   { key: 'icecream-burdeos',       label: 'Burgundy',       width: 148, height: 55, ...PH, color: 0x880e4f, asset: 'assets/ingredients/icecream/burdeos.png' },
   { key: 'icecream-frambuesa',     label: 'Raspberry',      width: 148, height: 50, ...PH, color: 0xd81b60, asset: 'assets/ingredients/icecream/frambuesa.png' },
@@ -164,8 +164,8 @@ export const FOOD_TYPES: FoodType[] = [
     label: 'Cake',
     icon: 'icon-cake',
     ingredients: generateCakeRecipe(12),
-    baseSpeed: 140,
-    speedRamp: 1.08,
+    baseSpeed: 200,
+    speedRamp: 1.15,
     timer: 75,
     unlockAfter: null,
   },
@@ -174,8 +174,8 @@ export const FOOD_TYPES: FoodType[] = [
     label: 'Hamburger',
     icon: 'icon-burger',
     ingredients: generateBurgerRecipe(15),
-    baseSpeed: 180,
-    speedRamp: 1.05,
+    baseSpeed: 280,
+    speedRamp: 1.12,
     timer: 90,
     unlockAfter: { type: 'cake', count: 3 },
   },
@@ -184,8 +184,8 @@ export const FOOD_TYPES: FoodType[] = [
     label: 'Ice Cream',
     icon: 'icon-icecream',
     ingredients: generateIcecreamRecipe(12),
-    baseSpeed: 220,
-    speedRamp: 1.1,
+    baseSpeed: 360,
+    speedRamp: 1.15,
     timer: 60,
     unlockAfter: { type: 'burger', count: 3 },
   },
