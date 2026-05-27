@@ -5,8 +5,7 @@ import { Slider } from '../objects/Slider';
 import { getFoodType, FoodType, FOOD_TYPES, IngredientDef, generateBurgerRecipe } from '../config/foods';
 import { SPEED_RAMP_PER_ITEM } from '../config/constants';
 import { saveBestScore, getBestScore, unlock } from '../utils/storage';
-
-const FONT_FAMILY = '"Lilita One", system-ui, -apple-system, sans-serif';
+import { makeShadowedText, updateShadowedText, setShadowedDepth, setShadowedColor, setShadowedPosition, FONT_FAMILY } from '../utils/text';
 
 type GameState = 'sliding' | 'settling' | 'gameover';
 
@@ -64,32 +63,23 @@ export class GameScene extends Phaser.Scene {
 
     this.tower = new Tower(this, this.groundY);
 
-    this.timerText = this.add.text(w / 2, s(30), '', {
-      fontFamily: FONT_FAMILY,
-      fontSize: `${s(28)}px`,
-      color: '#3a3a3a',
-      align: 'center',
-    });
-    this.timerText.setOrigin(0.5);
-    this.timerText.setDepth(101);
+    // HUD bar
+    const hud = this.add.image(w / 2, s(50), 'hud_bg');
+    const hudScale = (w - s(20)) / hud.width;
+    hud.setScale(hudScale);
+    hud.setDepth(100);
 
-    this.progressText = this.add.text(w - s(20), s(30), '', {
-      fontFamily: FONT_FAMILY,
-      fontSize: `${s(16)}px`,
-      color: '#8a8a8a',
-      align: 'right',
-    });
-    this.progressText.setOrigin(1, 0.5);
-    this.progressText.setDepth(101);
+    // Timer — shadowed text
+    this.timerText = makeShadowedText(this, w / 2, s(50), '', 28, '#3a3a3a', '#000000', 3);
+    setShadowedDepth(this.timerText, 101);
 
-    this.scoreText = this.add.text(s(20), s(30), '', {
-      fontFamily: FONT_FAMILY,
-      fontSize: `${s(16)}px`,
-      color: '#e57b1f',
-      align: 'left',
-    });
-    this.scoreText.setOrigin(0, 0.5);
-    this.scoreText.setDepth(101);
+    // Progress
+    this.progressText = makeShadowedText(this, w * 0.85, s(50), '', 16, '#8a8a8a', '#000000', 2);
+    setShadowedDepth(this.progressText, 101);
+
+    // Score
+    this.scoreText = makeShadowedText(this, w * 0.15, s(50), '', 16, '#e57b1f', '#000000', 2);
+    setShadowedDepth(this.scoreText, 101);
 
     this.input.on('pointerdown', () => this.onTap());
 
@@ -154,22 +144,19 @@ export class GameScene extends Phaser.Scene {
 
     const nextFood = this.checkUnlock();
 
-    const completeText = this.add.text(w / 2, h / 2, `+1 ${this.foodType.label}!`, {
-      fontFamily: FONT_FAMILY,
-      fontSize: `${s(36)}px`,
-      color: '#e57b1f',
-      align: 'center',
-    });
-    completeText.setOrigin(0.5);
-    completeText.setDepth(200);
+    const completeText = makeShadowedText(this, w / 2, h / 2, `+1 ${this.foodType.label}!`, 36, '#e57b1f');
+    setShadowedDepth(completeText, 200);
 
     this.tweens.add({
-      targets: completeText,
+      targets: [completeText, (completeText as any)._shadow],
       y: h / 2 - s(40),
       alpha: 0,
       duration: 800,
       ease: 'Power2',
-      onComplete: () => completeText.destroy(),
+      onComplete: () => {
+        (completeText as any)._shadow?.destroy();
+        completeText.destroy();
+      },
     });
 
     this.tower.clear();
@@ -205,19 +192,15 @@ export class GameScene extends Phaser.Scene {
 
     saveBestScore(this.foodType.id, this.itemsCompleted);
 
-    const unlockText = this.add.text(w / 2, h / 2, `NEW: ${nextFood.label}!`, {
-      fontFamily: FONT_FAMILY,
-      fontSize: `${s(40)}px`,
-      color: '#4caf50',
-      align: 'center',
-    });
-    unlockText.setOrigin(0.5);
-    unlockText.setDepth(200);
+    const unlockText = makeShadowedText(this, w / 2, h / 2, `NEW: ${nextFood.label}!`, 40, '#4caf50');
+    setShadowedDepth(unlockText, 200);
     unlockText.setAlpha(0);
     unlockText.setScale(0.5);
+    (unlockText as any)._shadow?.setAlpha(0);
+    (unlockText as any)._shadow?.setScale(0.5);
 
     this.tweens.add({
-      targets: unlockText,
+      targets: [unlockText, (unlockText as any)._shadow],
       alpha: 1,
       scaleX: 1,
       scaleY: 1,
@@ -227,13 +210,15 @@ export class GameScene extends Phaser.Scene {
 
     this.time.delayedCall(1500, () => {
       this.tweens.add({
-        targets: unlockText,
+        targets: [unlockText, (unlockText as any)._shadow],
         alpha: 0,
         y: h / 2 - s(30),
         duration: 400,
         onComplete: () => {
+          (unlockText as any)._shadow?.destroy();
           unlockText.destroy();
           this.foodType = nextFood;
+          this.currentRecipe = this.generateRecipe();
           this.itemsCompleted = 0;
           this.currentSpeed = s(nextFood.baseSpeed);
           this.resetTimer();
@@ -272,16 +257,16 @@ export class GameScene extends Phaser.Scene {
   }
 
   private updateHUD(): void {
-    this.timerText.setText(`${this.timerSeconds}s`);
+    updateShadowedText(this.timerText, `${this.timerSeconds}s`);
     if (this.timerSeconds <= 10) {
-      this.timerText.setColor('#f44336');
+      setShadowedColor(this.timerText, '#f44336');
     } else {
-      this.timerText.setColor('#3a3a3a');
+      setShadowedColor(this.timerText, '#3a3a3a');
     }
 
     const total = this.currentRecipe.length;
-    this.progressText.setText(`${this.ingredientIndex}/${total}`);
-    this.scoreText.setText(this.itemsCompleted > 0 ? `×${this.itemsCompleted}` : '');
+    updateShadowedText(this.progressText, `${this.ingredientIndex}/${total}`);
+    updateShadowedText(this.scoreText, this.itemsCompleted > 0 ? `×${this.itemsCompleted}` : '');
   }
 
   private gameOver(): void {
@@ -305,73 +290,54 @@ export class GameScene extends Phaser.Scene {
       const overlay = this.add.rectangle(w / 2, h / 2, w, h, 0x000000, 0.6);
       overlay.setDepth(150);
 
-      const title = this.add.text(w / 2, h * 0.3, 'GAME OVER', {
-        fontFamily: FONT_FAMILY,
-        fontSize: `${s(42)}px`,
-        color: '#ffffff',
-        align: 'center',
-      });
-      title.setOrigin(0.5);
-      title.setDepth(151);
+      const title = makeShadowedText(this, w / 2, h * 0.3, 'GAME OVER', 42, '#ffffff', '#000000', 5);
+      setShadowedDepth(title, 151);
 
-      const score = this.add.text(w / 2, h * 0.4, `${this.foodType.label}: ×${this.itemsCompleted}`, {
-        fontFamily: FONT_FAMILY,
-        fontSize: `${s(24)}px`,
-        color: '#e57b1f',
-        align: 'center',
-      });
-      score.setOrigin(0.5);
-      score.setDepth(151);
+      const score = makeShadowedText(this, w / 2, h * 0.4, `${this.foodType.label}: ×${this.itemsCompleted}`, 26, '#e57b1f');
+      setShadowedDepth(score, 151);
 
       const best = getBestScore(this.foodType.id);
-      const bestText = this.add.text(w / 2, h * 0.47, `BEST: ×${best}`, {
-        fontFamily: FONT_FAMILY,
-        fontSize: `${s(18)}px`,
-        color: '#cccccc',
-        align: 'center',
-      });
-      bestText.setOrigin(0.5);
-      bestText.setDepth(151);
+      const bestText = makeShadowedText(this, w / 2, h * 0.47, `BEST: ×${best}`, 18, '#cccccc', '#000000', 2);
+      setShadowedDepth(bestText, 151);
 
-      const btnW = s(180);
-      const btnH = s(50);
+      // Retry button — PNG standard pattern
       const btnY = h * 0.58;
-      const retryBg = this.add.rectangle(w / 2, btnY, btnW, btnH, 0xe57b1f);
-      retryBg.setStrokeStyle(s(3), 0xc4650f);
-      retryBg.setDepth(151);
-      retryBg.setInteractive({ useHandCursor: true });
+      const btn = this.add.image(w / 2, btnY, 'btn_retry');
+      const btnScale = s(200) / btn.width;
+      btn.setScale(btnScale);
+      btn.setDepth(152);
+      btn.setInteractive({ useHandCursor: true });
 
-      const retryLabel = this.add.text(w / 2, btnY, 'RETRY', {
-        fontFamily: FONT_FAMILY,
-        fontSize: `${s(26)}px`,
-        color: '#ffffff',
-        align: 'center',
-      });
-      retryLabel.setOrigin(0.5);
-      retryLabel.setDepth(152);
-
-      retryBg.on('pointerdown', () => {
-        retryBg.setScale(0.94);
-        retryLabel.setScale(0.94);
+      this.tweens.add({
+        targets: btn,
+        y: btnY - s(6),
+        duration: 1200,
+        yoyo: true,
+        repeat: -1,
+        ease: 'Sine.easeInOut',
       });
 
-      retryBg.on('pointerup', () => {
+      btn.on('pointerdown', () => {
+        btn.setScale(btnScale * 0.94);
+      });
+
+      btn.on('pointerup', () => {
+        btn.setScale(btnScale);
         this.cameras.main.fadeOut(280, 0, 0, 0);
         this.cameras.main.once('camerafadeoutcomplete', () => {
           this.scene.restart();
         });
       });
 
-      retryBg.on('pointerout', () => {
-        retryBg.setScale(1);
-        retryLabel.setScale(1);
+      btn.on('pointerout', () => {
+        btn.setScale(btnScale);
       });
     });
   }
 
   private generateRecipe(): IngredientDef[] {
     if (this.foodType.id === 'burger') {
-      return generateBurgerRecipe(20);
+      return generateBurgerRecipe(15);
     }
     return this.foodType.ingredients;
   }

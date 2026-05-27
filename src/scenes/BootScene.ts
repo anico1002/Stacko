@@ -7,6 +7,10 @@ export class BootScene extends Phaser.Scene {
   }
 
   preload(): void {
+    this.load.image('btn_play', 'assets/play-btn.png');
+    this.load.image('btn_retry', 'assets/retry-btn.png');
+    this.load.image('hud_bg', 'assets/hud.png');
+
     for (const { key, path } of getAllAssetKeys()) {
       this.load.image(key, path);
     }
