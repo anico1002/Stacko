@@ -7,6 +7,7 @@ export interface IngredientDef {
   density: number;
   restitution: number;
   color: number;
+  asset?: string;
 }
 
 export interface FoodType {
@@ -32,11 +33,11 @@ export const FOOD_TYPES: FoodType[] = [
     label: 'Cake',
     icon: 'icon-cake',
     ingredients: [
-      { key: 'cake-base',    label: 'Base',     width: 120, height: 30, ...PH, color: 0xd4a574 },
-      { key: 'cake-cream',   label: 'Cream',    width: 110, height: 25, ...PH, color: 0xfff5e6 },
-      { key: 'cake-layer',   label: 'Layer',    width: 105, height: 28, ...PH, color: 0xc4956a },
-      { key: 'cake-frosting',label: 'Frosting', width: 100, height: 22, ...PH, color: 0xffb6c1 },
-      { key: 'cake-top',     label: 'Top',      width: 90,  height: 20, ...PH, color: 0xff6b8a },
+      { key: 'cake-base',    label: 'Base',     width: 130, height: 30, ...PH, color: 0xd4a574 },
+      { key: 'cake-cream',   label: 'Cream',    width: 120, height: 25, ...PH, color: 0xfff5e6 },
+      { key: 'cake-layer',   label: 'Layer',    width: 115, height: 28, ...PH, color: 0xc4956a },
+      { key: 'cake-frosting',label: 'Frosting', width: 110, height: 22, ...PH, color: 0xffb6c1 },
+      { key: 'cake-top',     label: 'Top',      width: 100, height: 20, ...PH, color: 0xff6b8a },
     ],
     baseSpeed: 120,
     speedRamp: 1.1,
@@ -48,14 +49,14 @@ export const FOOD_TYPES: FoodType[] = [
     label: 'Hamburger',
     icon: 'icon-burger',
     ingredients: [
-      { key: 'burger-bun-bottom', label: 'Bun Bottom', width: 120, height: 28, ...PH, color: 0xd4944a },
-      { key: 'burger-patty',      label: 'Patty',      width: 110, height: 22, ...PH, color: 0x6b3a2a },
-      { key: 'burger-cheese',     label: 'Cheese',     width: 115, height: 16, ...PH, color: 0xffc107 },
-      { key: 'burger-lettuce',    label: 'Lettuce',    width: 105, height: 18, ...PH, color: 0x4caf50 },
-      { key: 'burger-tomato',     label: 'Tomato',     width: 95,  height: 16, ...PH, color: 0xf44336 },
-      { key: 'burger-onion',      label: 'Onion',      width: 85,  height: 14, ...PH, color: 0xce93d8 },
-      { key: 'burger-bacon',      label: 'Bacon',      width: 100, height: 12, ...PH, color: 0xd84315 },
-      { key: 'burger-bun-top',    label: 'Bun Top',    width: 115, height: 30, ...PH, color: 0xd4944a },
+      { key: 'bread-dw',  label: 'Bun Bottom', width: 130, height: 35, ...PH, color: 0xd4944a, asset: 'assets/ingredients/burger/bread-dw.png' },
+      { key: 'meat',       label: 'Patty',      width: 120, height: 28, ...PH, color: 0x6b3a2a, asset: 'assets/ingredients/burger/meat.png' },
+      { key: 'cheese',     label: 'Cheese',     width: 125, height: 22, ...PH, color: 0xffc107, asset: 'assets/ingredients/burger/cheese.png' },
+      { key: 'lattuce',    label: 'Lettuce',    width: 130, height: 26, ...PH, color: 0x4caf50, asset: 'assets/ingredients/burger/lattuce.png' },
+      { key: 'tomatoe',    label: 'Tomato',     width: 100, height: 24, ...PH, color: 0xf44336, asset: 'assets/ingredients/burger/tomatoe.png' },
+      { key: 'onion',      label: 'Onion',      width: 110, height: 20, ...PH, color: 0xce93d8, asset: 'assets/ingredients/burger/onion.png' },
+      { key: 'bacon',      label: 'Bacon',      width: 115, height: 18, ...PH, color: 0xd84315, asset: 'assets/ingredients/burger/bacon.png' },
+      { key: 'bread-up',   label: 'Bun Top',    width: 130, height: 40, ...PH, color: 0xd4944a, asset: 'assets/ingredients/burger/bread-up.png' },
     ],
     baseSpeed: 180,
     speedRamp: 1.1,
@@ -89,4 +90,16 @@ export function getFoodType(id: string): FoodType {
   const food = FOOD_TYPES.find(f => f.id === id);
   if (!food) throw new Error(`Unknown food type: ${id}`);
   return food;
+}
+
+export function getAllAssetKeys(): { key: string; path: string }[] {
+  const assets: { key: string; path: string }[] = [];
+  for (const food of FOOD_TYPES) {
+    for (const ing of food.ingredients) {
+      if (ing.asset) {
+        assets.push({ key: ing.key, path: ing.asset });
+      }
+    }
+  }
+  return assets;
 }

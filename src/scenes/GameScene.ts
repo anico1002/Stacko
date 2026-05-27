@@ -35,7 +35,7 @@ export class GameScene extends Phaser.Scene {
     const w = DESIGN_WIDTH;
     const h = DESIGN_HEIGHT;
 
-    const startFood = (this.scene.settings.data as any)?.foodId || 'cake';
+    const startFood = (this.scene.settings.data as any)?.foodId || 'burger';
     this.foodType = getFoodType(startFood);
     this.ingredientIndex = 0;
     this.itemsCompleted = 0;

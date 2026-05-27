@@ -3,7 +3,7 @@ import { IngredientDef } from '../config/foods';
 import { s, DESIGN_WIDTH } from '../main';
 
 export class Slider {
-  readonly gfx: Phaser.GameObjects.Rectangle;
+  readonly visual: Phaser.GameObjects.Image | Phaser.GameObjects.Rectangle;
   readonly def: IngredientDef;
   private speed: number;
   private direction: number;
@@ -24,33 +24,43 @@ export class Slider {
 
     const startX = startFromLeft ? this.minX : this.maxX;
 
-    const darker = Phaser.Display.Color.ValueToColor(def.color).darken(20).color;
-    this.gfx = scene.add.rectangle(startX, y, w, h, def.color);
-    this.gfx.setStrokeStyle(s(2), darker);
-    this.gfx.setDepth(50);
+    if (def.asset && scene.textures.exists(def.key)) {
+      const img = scene.add.image(startX, y, def.key);
+      const scaleX = w / img.width;
+      const scaleY = h / img.height;
+      img.setScale(Math.max(scaleX, scaleY));
+      img.setDepth(50);
+      this.visual = img;
+    } else {
+      const darker = Phaser.Display.Color.ValueToColor(def.color).darken(20).color;
+      const rect = scene.add.rectangle(startX, y, w, h, def.color);
+      rect.setStrokeStyle(s(2), darker);
+      rect.setDepth(50);
+      this.visual = rect;
+    }
   }
 
   update(delta: number): void {
     if (!this.active) return;
 
     const dx = this.speed * this.direction * (delta / 1000);
-    const newX = this.gfx.x + dx;
+    const newX = this.visual.x + dx;
 
     if (newX >= this.maxX) {
-      this.gfx.x = this.maxX;
+      this.visual.x = this.maxX;
       this.direction = -1;
     } else if (newX <= this.minX) {
-      this.gfx.x = this.minX;
+      this.visual.x = this.minX;
       this.direction = 1;
     } else {
-      this.gfx.x = newX;
+      this.visual.x = newX;
     }
   }
 
   drop(): { x: number; y: number } {
     this.active = false;
-    const pos = { x: this.gfx.x, y: this.gfx.y };
-    this.gfx.destroy();
+    const pos = { x: this.visual.x, y: this.visual.y };
+    this.visual.destroy();
     return pos;
   }
 
@@ -59,6 +69,6 @@ export class Slider {
   }
 
   getX(): number {
-    return this.gfx.x;
+    return this.visual.x;
   }
 }

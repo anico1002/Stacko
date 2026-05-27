@@ -4,7 +4,7 @@ import { s } from '../main';
 
 export class Ingredient {
   readonly body: MatterJS.BodyType;
-  readonly gfx: Phaser.GameObjects.Rectangle;
+  readonly visual: Phaser.GameObjects.Image | Phaser.GameObjects.Rectangle;
   readonly def: IngredientDef;
 
   constructor(scene: Phaser.Scene, x: number, y: number, def: IngredientDef) {
@@ -21,14 +21,23 @@ export class Ingredient {
       label: def.key,
     }) as MatterJS.BodyType;
 
-    const darker = Phaser.Display.Color.ValueToColor(def.color).darken(20).color;
-    this.gfx = scene.add.rectangle(x, y, w, h, def.color);
-    this.gfx.setStrokeStyle(s(2), darker);
+    if (def.asset && scene.textures.exists(def.key)) {
+      const img = scene.add.image(x, y, def.key);
+      const scaleX = w / img.width;
+      const scaleY = h / img.height;
+      img.setScale(Math.max(scaleX, scaleY));
+      this.visual = img;
+    } else {
+      const darker = Phaser.Display.Color.ValueToColor(def.color).darken(20).color;
+      const rect = scene.add.rectangle(x, y, w, h, def.color);
+      rect.setStrokeStyle(s(2), darker);
+      this.visual = rect;
+    }
   }
 
   syncVisual(): void {
-    this.gfx.setPosition(this.body.position.x, this.body.position.y);
-    this.gfx.setRotation(this.body.angle);
+    this.visual.setPosition(this.body.position.x, this.body.position.y);
+    this.visual.setRotation(this.body.angle);
   }
 
   isSettled(): boolean {
@@ -39,12 +48,11 @@ export class Ingredient {
   }
 
   getTopY(): number {
-    const bounds = this.body.bounds;
-    return bounds.min.y;
+    return this.body.bounds.min.y;
   }
 
   destroy(scene: Phaser.Scene): void {
     scene.matter.world.remove(this.body);
-    this.gfx.destroy();
+    this.visual.destroy();
   }
 }

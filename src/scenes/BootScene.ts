@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { getAllAssetKeys } from '../config/foods';
 
 export class BootScene extends Phaser.Scene {
   constructor() {
@@ -6,7 +7,9 @@ export class BootScene extends Phaser.Scene {
   }
 
   preload(): void {
-    // Placeholder assets will be added here as they become available
+    for (const { key, path } of getAllAssetKeys()) {
+      this.load.image(key, path);
+    }
   }
 
   create(): void {
