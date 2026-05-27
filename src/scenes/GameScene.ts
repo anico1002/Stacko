@@ -88,9 +88,8 @@ export class GameScene extends Phaser.Scene {
     bg.setScale(Math.max(bgScaleX, bgScaleY));
     bg.setDepth(-1);
 
-    // Physics bounds + ground
-    this.matter.world.setBounds(0, 0, w, h, s(20), false, false, false, true);
-    this.matter.add.rectangle(w / 2, this.groundY + s(20), w, s(40), {
+    // Ground only — no side walls, pieces fly off screen
+    this.matter.add.rectangle(w / 2, this.groundY + s(20), w * 3, s(40), {
       isStatic: true, friction: 0.8, label: 'ground',
     });
 

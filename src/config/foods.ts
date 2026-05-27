@@ -35,7 +35,7 @@ const CAKE_BASE: IngredientDef = {
 };
 
 const CAKE_TOP: IngredientDef = {
-  key: 'cake-nata-rosa', label: 'Top', width: 160, height: 55, ...PH, color: 0xffb6c1,
+  key: 'cake-nata-rosa', label: 'Top', width: 130, height: 42, ...PH, color: 0xffb6c1,
   asset: 'assets/ingredients/cakes/nata-rosa.png',
 };
 
@@ -48,12 +48,12 @@ const CAKE_FILLERS: IngredientDef[] = [
   { key: 'cake-bizcocho-rosa',   label: 'Pink Layer',     width: 230, height: 44, ...PH, color: 0xf48fb1, asset: 'assets/ingredients/cakes/bizcocho-rosa.png' },
   { key: 'cake-choco-blanco',    label: 'White Choco',    width: 240, height: 50, ...PH, color: 0xfff5e6, asset: 'assets/ingredients/cakes/choco-blanco.png' },
   { key: 'cake-choco',           label: 'Chocolate',      width: 240, height: 48, ...PH, color: 0x5d4037, asset: 'assets/ingredients/cakes/choco.png' },
-  { key: 'cake-choco-toppings',  label: 'Choco Toppings', width: 215, height: 45, ...PH, color: 0x795548, asset: 'assets/ingredients/cakes/choco-toppings.png' },
-  { key: 'cake-gelatina',        label: 'Jelly',          width: 170, height: 48, ...PH, color: 0xef5350, asset: 'assets/ingredients/cakes/gelatina.png' },
-  { key: 'cake-arandanos',       label: 'Blueberries',    width: 160, height: 42, ...PH, color: 0x5c6bc0, asset: 'assets/ingredients/cakes/arandanos.png' },
-  { key: 'cake-nabius',          label: 'Berries',        width: 140, height: 46, ...PH, color: 0x7b1fa2, asset: 'assets/ingredients/cakes/nabius.png' },
-  { key: 'cake-perlas',          label: 'Pearls',         width: 170, height: 36, ...PH, color: 0xfce4ec, asset: 'assets/ingredients/cakes/perlas.png' },
-  { key: 'cake-pistacho',        label: 'Pistachio',      width: 160, height: 55, ...PH, color: 0x81c784, asset: 'assets/ingredients/cakes/pistacho.png' },
+  { key: 'cake-choco-toppings',  label: 'Choco Toppings', width: 170, height: 35, ...PH, color: 0x795548, asset: 'assets/ingredients/cakes/choco-toppings.png' },
+  { key: 'cake-gelatina',        label: 'Jelly',          width: 120, height: 35, ...PH, color: 0xef5350, asset: 'assets/ingredients/cakes/gelatina.png' },
+  { key: 'cake-arandanos',       label: 'Blueberries',    width: 110, height: 30, ...PH, color: 0x5c6bc0, asset: 'assets/ingredients/cakes/arandanos.png' },
+  { key: 'cake-nabius',          label: 'Berries',        width: 100, height: 32, ...PH, color: 0x7b1fa2, asset: 'assets/ingredients/cakes/nabius.png' },
+  { key: 'cake-perlas',          label: 'Pearls',         width: 120, height: 24, ...PH, color: 0xfce4ec, asset: 'assets/ingredients/cakes/perlas.png' },
+  { key: 'cake-pistacho',        label: 'Pistachio',      width: 120, height: 38, ...PH, color: 0x81c784, asset: 'assets/ingredients/cakes/pistacho.png' },
 ];
 
 export function generateCakeRecipe(layerCount: number): IngredientDef[] {
