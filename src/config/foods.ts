@@ -22,9 +22,9 @@ export interface FoodType {
 }
 
 const PH = {
-  friction: 1.0,
-  density: 0.004,
-  restitution: 0.01,
+  friction: 0.95,
+  density: 0.003,
+  restitution: 0.02,
 };
 
 const BURGER_BUN_BOTTOM: IngredientDef = {

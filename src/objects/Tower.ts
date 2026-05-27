@@ -59,9 +59,7 @@ export class Tower {
     if (this.pieces.length < 2) return false;
 
     for (const piece of this.pieces) {
-      const body = piece.body;
-      if (body.position.y > this.groundY + s(10)) return true;
-      if (Math.abs(body.angle) > 1.2) return true;
+      if (piece.body.position.y > this.groundY + s(5)) return true;
     }
     return false;
   }

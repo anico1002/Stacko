@@ -89,7 +89,7 @@ export class GameScene extends Phaser.Scene {
     // Physics bounds + ground
     this.matter.world.setBounds(0, 0, w, h, s(20), true, true, false, true);
     this.matter.add.rectangle(w / 2, this.groundY + s(20), w, s(40), {
-      isStatic: true, friction: 1, label: 'ground',
+      isStatic: true, friction: 0.8, label: 'ground',
     });
     const groundLine = this.add.graphics();
     groundLine.lineStyle(s(2), 0xc4b89a, 0.6);
