@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { s, DESIGN_WIDTH, DESIGN_HEIGHT } from '../main';
 import { Tower } from '../objects/Tower';
 import { Slider } from '../objects/Slider';
-import { getFoodType, FoodType, FOOD_TYPES, IngredientDef, generateBurgerRecipe } from '../config/foods';
+import { getFoodType, FoodType, FOOD_TYPES, IngredientDef, generateBurgerRecipe, generateCakeRecipe, generateIcecreamRecipe } from '../config/foods';
 import { SPEED_RAMP_PER_ITEM } from '../config/constants';
 import { saveBestScore, getBestScore, unlock } from '../utils/storage';
 
@@ -71,7 +71,7 @@ export class GameScene extends Phaser.Scene {
     const w = DESIGN_WIDTH;
     const h = DESIGN_HEIGHT;
 
-    const startFood = (this.scene.settings.data as any)?.foodId || 'burger';
+    const startFood = (this.scene.settings.data as any)?.foodId || 'cake';
     this.foodType = getFoodType(startFood);
     this.currentRecipe = this.generateRecipe();
     this.ingredientIndex = 0;
@@ -426,9 +426,11 @@ export class GameScene extends Phaser.Scene {
   }
 
   private generateRecipe(): IngredientDef[] {
-    if (this.foodType.id === 'burger') {
-      return generateBurgerRecipe(15);
+    switch (this.foodType.id) {
+      case 'cake': return generateCakeRecipe(12);
+      case 'burger': return generateBurgerRecipe(15);
+      case 'icecream': return generateIcecreamRecipe(12);
+      default: return this.foodType.ingredients;
     }
-    return this.foodType.ingredients;
   }
 }

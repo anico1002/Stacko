@@ -27,6 +27,47 @@ const PH = {
   restitution: 0.02,
 };
 
+// ── CAKE ──
+
+const CAKE_BASE: IngredientDef = {
+  key: 'cake-hojaldre', label: 'Base', width: 220, height: 50, ...PH, color: 0xd4a574,
+  asset: 'assets/ingredients/cakes/hojaldre.png',
+};
+
+const CAKE_TOP: IngredientDef = {
+  key: 'cake-nata-rosa', label: 'Top', width: 160, height: 55, ...PH, color: 0xffb6c1,
+  asset: 'assets/ingredients/cakes/nata-rosa.png',
+};
+
+const CAKE_FILLERS: IngredientDef[] = [
+  { key: 'cake-bizcocho',        label: 'Bizcocho',       width: 220, height: 48, ...PH, color: 0xe8b878, asset: 'assets/ingredients/cakes/bizcocho.png' },
+  { key: 'cake-bizcocho-bicolor', label: 'Bicolor',       width: 230, height: 45, ...PH, color: 0xd4956a, asset: 'assets/ingredients/cakes/bizcocho-bicolor.png' },
+  { key: 'cake-bizcocho-bicolor-1', label: 'Bicolor 2',   width: 220, height: 45, ...PH, color: 0xc48860, asset: 'assets/ingredients/cakes/bizcocho-bicolor-1.png' },
+  { key: 'cake-bizcocho-choco',  label: 'Choco Layer',    width: 230, height: 48, ...PH, color: 0x6b3a2a, asset: 'assets/ingredients/cakes/bizcocho-choco.png' },
+  { key: 'cake-bizcocho-rojo',   label: 'Red Velvet',     width: 225, height: 44, ...PH, color: 0xc62828, asset: 'assets/ingredients/cakes/bizcocho-rojo.png' },
+  { key: 'cake-bizcocho-rosa',   label: 'Pink Layer',     width: 230, height: 44, ...PH, color: 0xf48fb1, asset: 'assets/ingredients/cakes/bizcocho-rosa.png' },
+  { key: 'cake-choco-blanco',    label: 'White Choco',    width: 240, height: 50, ...PH, color: 0xfff5e6, asset: 'assets/ingredients/cakes/choco-blanco.png' },
+  { key: 'cake-choco',           label: 'Chocolate',      width: 240, height: 48, ...PH, color: 0x5d4037, asset: 'assets/ingredients/cakes/choco.png' },
+  { key: 'cake-choco-toppings',  label: 'Choco Toppings', width: 215, height: 45, ...PH, color: 0x795548, asset: 'assets/ingredients/cakes/choco-toppings.png' },
+  { key: 'cake-gelatina',        label: 'Jelly',          width: 170, height: 48, ...PH, color: 0xef5350, asset: 'assets/ingredients/cakes/gelatina.png' },
+  { key: 'cake-arandanos',       label: 'Blueberries',    width: 160, height: 42, ...PH, color: 0x5c6bc0, asset: 'assets/ingredients/cakes/arandanos.png' },
+  { key: 'cake-nabius',          label: 'Berries',        width: 140, height: 46, ...PH, color: 0x7b1fa2, asset: 'assets/ingredients/cakes/nabius.png' },
+  { key: 'cake-perlas',          label: 'Pearls',         width: 170, height: 36, ...PH, color: 0xfce4ec, asset: 'assets/ingredients/cakes/perlas.png' },
+  { key: 'cake-pistacho',        label: 'Pistachio',      width: 160, height: 55, ...PH, color: 0x81c784, asset: 'assets/ingredients/cakes/pistacho.png' },
+];
+
+export function generateCakeRecipe(layerCount: number): IngredientDef[] {
+  const fillerCount = layerCount - 2;
+  const fillers: IngredientDef[] = [];
+  const shuffled = [...CAKE_FILLERS].sort(() => Math.random() - 0.5);
+  for (let i = 0; i < fillerCount; i++) {
+    fillers.push(shuffled[i % shuffled.length]);
+  }
+  return [CAKE_BASE, ...fillers, CAKE_TOP];
+}
+
+// ── BURGER ──
+
 const BURGER_BUN_BOTTOM: IngredientDef = {
   key: 'bread-dw', label: 'Bun Bottom', width: 210, height: 55, ...PH, color: 0xd4944a,
   asset: 'assets/ingredients/burger/bread-dw.png',
@@ -80,21 +121,52 @@ export function generateBurgerRecipe(layerCount: number): IngredientDef[] {
   return [BURGER_BUN_BOTTOM, ...fillers, BURGER_BUN_TOP];
 }
 
+// ── ICE CREAM ──
+
+const ICECREAM_BASE: IngredientDef = {
+  key: 'icecream-barquillo', label: 'Waffle Bowl', width: 200, height: 60, ...PH, color: 0xd4a574,
+  asset: 'assets/ingredients/icecream/barquillo.png',
+};
+
+const ICECREAM_FILLERS: IngredientDef[] = [
+  { key: 'icecream-vainilla',      label: 'Vanilla',        width: 150, height: 55, ...PH, color: 0xfff8dc, asset: 'assets/ingredients/icecream/vainilla.png' },
+  { key: 'icecream-chocolate',     label: 'Chocolate',      width: 150, height: 55, ...PH, color: 0x5d4037, asset: 'assets/ingredients/icecream/chocolate.png' },
+  { key: 'icecream-fresa',         label: 'Strawberry',     width: 150, height: 55, ...PH, color: 0xe53935, asset: 'assets/ingredients/icecream/fresa.png' },
+  { key: 'icecream-fresa-1',       label: 'Strawberry 2',   width: 155, height: 55, ...PH, color: 0xef5350, asset: 'assets/ingredients/icecream/fresa-1.png' },
+  { key: 'icecream-pistacho',      label: 'Pistachio',      width: 150, height: 55, ...PH, color: 0x81c784, asset: 'assets/ingredients/icecream/pistacho.png' },
+  { key: 'icecream-pistacho-top',  label: 'Pistachio Top',  width: 150, height: 55, ...PH, color: 0x66bb6a, asset: 'assets/ingredients/icecream/pistacho-toppings.png' },
+  { key: 'icecream-nata-pistacho', label: 'Cream Pistachio',width: 140, height: 55, ...PH, color: 0xc8e6c9, asset: 'assets/ingredients/icecream/nata-pistachio.png' },
+  { key: 'icecream-blue',          label: 'Bubblegum',      width: 150, height: 55, ...PH, color: 0x42a5f5, asset: 'assets/ingredients/icecream/blue.png' },
+  { key: 'icecream-burdeos',       label: 'Burgundy',       width: 148, height: 55, ...PH, color: 0x880e4f, asset: 'assets/ingredients/icecream/burdeos.png' },
+  { key: 'icecream-frambuesa',     label: 'Raspberry',      width: 148, height: 50, ...PH, color: 0xd81b60, asset: 'assets/ingredients/icecream/frambuesa.png' },
+  { key: 'icecream-mora',          label: 'Blackberry',     width: 150, height: 55, ...PH, color: 0x6a1b9a, asset: 'assets/ingredients/icecream/mora.png' },
+  { key: 'icecream-maracuya',      label: 'Passion Fruit',  width: 148, height: 55, ...PH, color: 0xffb300, asset: 'assets/ingredients/icecream/maracuya.png' },
+  { key: 'icecream-choco-blanco',  label: 'White Choco',    width: 165, height: 48, ...PH, color: 0xfff8e1, asset: 'assets/ingredients/icecream/choco-blanco.png' },
+  { key: 'icecream-tuttifrutti',   label: 'Tutti Frutti',   width: 150, height: 55, ...PH, color: 0xf48fb1, asset: 'assets/ingredients/icecream/tuttifrutti.png' },
+  { key: 'icecream-galleta',       label: 'Cookie',         width: 190, height: 50, ...PH, color: 0xd4a574, asset: 'assets/ingredients/icecream/galleta.png' },
+];
+
+export function generateIcecreamRecipe(layerCount: number): IngredientDef[] {
+  const fillerCount = layerCount - 1;
+  const fillers: IngredientDef[] = [];
+  const shuffled = [...ICECREAM_FILLERS].sort(() => Math.random() - 0.5);
+  for (let i = 0; i < fillerCount; i++) {
+    fillers.push(shuffled[i % shuffled.length]);
+  }
+  return [ICECREAM_BASE, ...fillers];
+}
+
+// ── FOOD TYPES ──
+
 export const FOOD_TYPES: FoodType[] = [
   {
     id: 'cake',
     label: 'Cake',
     icon: 'icon-cake',
-    ingredients: [
-      { key: 'cake-base',    label: 'Base',     width: 130, height: 30, ...PH, color: 0xd4a574 },
-      { key: 'cake-cream',   label: 'Cream',    width: 120, height: 25, ...PH, color: 0xfff5e6 },
-      { key: 'cake-layer',   label: 'Layer',    width: 115, height: 28, ...PH, color: 0xc4956a },
-      { key: 'cake-frosting',label: 'Frosting', width: 110, height: 22, ...PH, color: 0xffb6c1 },
-      { key: 'cake-top',     label: 'Top',      width: 100, height: 20, ...PH, color: 0xff6b8a },
-    ],
-    baseSpeed: 120,
-    speedRamp: 1.1,
-    timer: 60,
+    ingredients: generateCakeRecipe(12),
+    baseSpeed: 140,
+    speedRamp: 1.08,
+    timer: 75,
     unlockAfter: null,
   },
   {
@@ -111,21 +183,10 @@ export const FOOD_TYPES: FoodType[] = [
     id: 'icecream',
     label: 'Ice Cream',
     icon: 'icon-icecream',
-    ingredients: [
-      { key: 'icecream-cone',     label: 'Cone',      width: 70, height: 35, ...PH, color: 0xd4a574 },
-      { key: 'icecream-scoop1',   label: 'Vanilla',   width: 65, height: 28, ...PH, color: 0xfff8dc },
-      { key: 'icecream-scoop2',   label: 'Chocolate', width: 60, height: 28, ...PH, color: 0x6b3a2a },
-      { key: 'icecream-scoop3',   label: 'Strawberry',width: 55, height: 28, ...PH, color: 0xff6b8a },
-      { key: 'icecream-wafer',    label: 'Wafer',     width: 45, height: 12, ...PH, color: 0xd4a574 },
-      { key: 'icecream-scoop4',   label: 'Mint',      width: 50, height: 26, ...PH, color: 0xa8e6cf },
-      { key: 'icecream-scoop5',   label: 'Blueberry', width: 48, height: 26, ...PH, color: 0x7b68ee },
-      { key: 'icecream-sauce',    label: 'Sauce',     width: 55, height: 10, ...PH, color: 0xd84315 },
-      { key: 'icecream-sprinkles',label: 'Sprinkles', width: 50, height: 8,  ...PH, color: 0xff69b4 },
-      { key: 'icecream-cherry',   label: 'Cherry',    width: 30, height: 20, ...PH, color: 0xc62828 },
-    ],
-    baseSpeed: 240,
+    ingredients: generateIcecreamRecipe(12),
+    baseSpeed: 220,
     speedRamp: 1.1,
-    timer: 35,
+    timer: 60,
     unlockAfter: { type: 'burger', count: 3 },
   },
 ];
@@ -140,20 +201,15 @@ export function getAllAssetKeys(): { key: string; path: string }[] {
   const assets: { key: string; path: string }[] = [];
   const seen = new Set<string>();
 
-  const all = [BURGER_BUN_BOTTOM, BURGER_BUN_TOP, ...BURGER_FILLERS];
+  const all = [
+    CAKE_BASE, CAKE_TOP, ...CAKE_FILLERS,
+    BURGER_BUN_BOTTOM, BURGER_BUN_TOP, ...BURGER_FILLERS,
+    ICECREAM_BASE, ...ICECREAM_FILLERS,
+  ];
   for (const ing of all) {
     if (ing.asset && !seen.has(ing.key)) {
       seen.add(ing.key);
       assets.push({ key: ing.key, path: ing.asset });
-    }
-  }
-
-  for (const food of FOOD_TYPES) {
-    for (const ing of food.ingredients) {
-      if (ing.asset && !seen.has(ing.key)) {
-        seen.add(ing.key);
-        assets.push({ key: ing.key, path: ing.asset });
-      }
     }
   }
 
