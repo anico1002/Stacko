@@ -399,9 +399,8 @@ export class GameScene extends Phaser.Scene {
     this.scoreMain.setText(scoreStr);
     this.scoreShadow.setText(scoreStr);
 
-    // Progress bar
-    const total = this.currentRecipe.length;
-    const ratio = Math.min(this.ingredientIndex / total, 1);
+    // Progress bar = timer visual
+    const ratio = Math.max(this.timerSeconds / this.foodType.timer, 0);
     const fillW = this.progressBarMaxWidth * ratio;
     const pH = this.progressBarHeight;
     const pY = this.progressBarY - pH / 2;
