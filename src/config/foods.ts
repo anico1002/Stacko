@@ -27,6 +27,51 @@ const PH = {
   restitution: 0.05,
 };
 
+const BURGER_BUN_BOTTOM: IngredientDef = {
+  key: 'bread-dw', label: 'Bun Bottom', width: 130, height: 35, ...PH, color: 0xd4944a,
+  asset: 'assets/ingredients/burger/bread-dw.png',
+};
+
+const BURGER_BUN_TOP: IngredientDef = {
+  key: 'bread-up', label: 'Bun Top', width: 130, height: 40, ...PH, color: 0xd4944a,
+  asset: 'assets/ingredients/burger/bread-up.png',
+};
+
+const BURGER_FILLERS: IngredientDef[] = [
+  { key: 'meat',        label: 'Patty',       width: 120, height: 28, ...PH, color: 0x6b3a2a, asset: 'assets/ingredients/burger/meat.png' },
+  { key: 'cheese',      label: 'Cheese',      width: 125, height: 22, ...PH, color: 0xffc107, asset: 'assets/ingredients/burger/cheese.png' },
+  { key: 'cheese1',     label: 'Cheddar',     width: 120, height: 22, ...PH, color: 0xffa000, asset: 'assets/ingredients/burger/cheese1.png' },
+  { key: 'lattuce',     label: 'Lettuce',     width: 130, height: 26, ...PH, color: 0x4caf50, asset: 'assets/ingredients/burger/lattuce.png' },
+  { key: 'tomatoe',     label: 'Tomato',      width: 100, height: 24, ...PH, color: 0xf44336, asset: 'assets/ingredients/burger/tomatoe.png' },
+  { key: 'onion',       label: 'Onion',       width: 110, height: 20, ...PH, color: 0xce93d8, asset: 'assets/ingredients/burger/onion.png' },
+  { key: 'onion2',      label: 'Red Onion',   width: 115, height: 22, ...PH, color: 0x9c27b0, asset: 'assets/ingredients/burger/onion2.png' },
+  { key: 'bacon',       label: 'Bacon',       width: 115, height: 18, ...PH, color: 0xd84315, asset: 'assets/ingredients/burger/bacon.png' },
+  { key: 'pickles',     label: 'Pickles',     width: 120, height: 16, ...PH, color: 0x7cb342, asset: 'assets/ingredients/burger/pickles.png' },
+  { key: 'rucula',      label: 'Arugula',     width: 125, height: 22, ...PH, color: 0x2e7d32, asset: 'assets/ingredients/burger/rucula.png' },
+  { key: 'canonigos',   label: 'Lamb\'s lettuce', width: 125, height: 20, ...PH, color: 0x388e3c, asset: 'assets/ingredients/burger/canonigos.png' },
+  { key: 'fried-onion', label: 'Fried Onion', width: 130, height: 18, ...PH, color: 0xbf360c, asset: 'assets/ingredients/burger/fried-onion.png' },
+  { key: 'egg',         label: 'Egg',         width: 110, height: 20, ...PH, color: 0xfff9c4, asset: 'assets/ingredients/burger/egg.png' },
+  { key: 'mushroom',    label: 'Mushroom',    width: 115, height: 22, ...PH, color: 0x8d6e63, asset: 'assets/ingredients/burger/mushroom.png' },
+  { key: 'pepper',      label: 'Pepper',      width: 100, height: 24, ...PH, color: 0xc62828, asset: 'assets/ingredients/burger/pepper.png' },
+  { key: 'beet',        label: 'Beet',        width: 110, height: 26, ...PH, color: 0x880e4f, asset: 'assets/ingredients/burger/beet.png' },
+  { key: 'goat-cheese', label: 'Goat Cheese', width: 105, height: 20, ...PH, color: 0xefebe9, asset: 'assets/ingredients/burger/goat-cheese.png' },
+];
+
+export function generateBurgerRecipe(layerCount: number): IngredientDef[] {
+  const fillerCount = layerCount - 2;
+  const fillers: IngredientDef[] = [];
+
+  const shuffled = [...BURGER_FILLERS].sort(() => Math.random() - 0.5);
+  for (let i = 0; i < fillerCount; i++) {
+    fillers.push(shuffled[i % shuffled.length]);
+  }
+
+  const midIndex = Math.floor(fillers.length / 2);
+  fillers.splice(midIndex, 0, { ...BURGER_BUN_BOTTOM, key: 'bread-dw-mid', label: 'Mid Bun' });
+
+  return [BURGER_BUN_BOTTOM, ...fillers, BURGER_BUN_TOP];
+}
+
 export const FOOD_TYPES: FoodType[] = [
   {
     id: 'cake',
@@ -48,19 +93,10 @@ export const FOOD_TYPES: FoodType[] = [
     id: 'burger',
     label: 'Hamburger',
     icon: 'icon-burger',
-    ingredients: [
-      { key: 'bread-dw',  label: 'Bun Bottom', width: 130, height: 35, ...PH, color: 0xd4944a, asset: 'assets/ingredients/burger/bread-dw.png' },
-      { key: 'meat',       label: 'Patty',      width: 120, height: 28, ...PH, color: 0x6b3a2a, asset: 'assets/ingredients/burger/meat.png' },
-      { key: 'cheese',     label: 'Cheese',     width: 125, height: 22, ...PH, color: 0xffc107, asset: 'assets/ingredients/burger/cheese.png' },
-      { key: 'lattuce',    label: 'Lettuce',    width: 130, height: 26, ...PH, color: 0x4caf50, asset: 'assets/ingredients/burger/lattuce.png' },
-      { key: 'tomatoe',    label: 'Tomato',     width: 100, height: 24, ...PH, color: 0xf44336, asset: 'assets/ingredients/burger/tomatoe.png' },
-      { key: 'onion',      label: 'Onion',      width: 110, height: 20, ...PH, color: 0xce93d8, asset: 'assets/ingredients/burger/onion.png' },
-      { key: 'bacon',      label: 'Bacon',      width: 115, height: 18, ...PH, color: 0xd84315, asset: 'assets/ingredients/burger/bacon.png' },
-      { key: 'bread-up',   label: 'Bun Top',    width: 130, height: 40, ...PH, color: 0xd4944a, asset: 'assets/ingredients/burger/bread-up.png' },
-    ],
+    ingredients: generateBurgerRecipe(20),
     baseSpeed: 180,
-    speedRamp: 1.1,
-    timer: 45,
+    speedRamp: 1.05,
+    timer: 90,
     unlockAfter: { type: 'cake', count: 3 },
   },
   {
@@ -94,12 +130,24 @@ export function getFoodType(id: string): FoodType {
 
 export function getAllAssetKeys(): { key: string; path: string }[] {
   const assets: { key: string; path: string }[] = [];
+  const seen = new Set<string>();
+
+  const all = [BURGER_BUN_BOTTOM, BURGER_BUN_TOP, ...BURGER_FILLERS];
+  for (const ing of all) {
+    if (ing.asset && !seen.has(ing.key)) {
+      seen.add(ing.key);
+      assets.push({ key: ing.key, path: ing.asset });
+    }
+  }
+
   for (const food of FOOD_TYPES) {
     for (const ing of food.ingredients) {
-      if (ing.asset) {
+      if (ing.asset && !seen.has(ing.key)) {
+        seen.add(ing.key);
         assets.push({ key: ing.key, path: ing.asset });
       }
     }
   }
+
   return assets;
 }

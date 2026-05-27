@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { s, DESIGN_WIDTH, DESIGN_HEIGHT } from '../main';
 import { Tower } from '../objects/Tower';
 import { Slider } from '../objects/Slider';
-import { getFoodType, FoodType, FOOD_TYPES } from '../config/foods';
+import { getFoodType, FoodType, FOOD_TYPES, IngredientDef, generateBurgerRecipe } from '../config/foods';
 import { SPEED_RAMP_PER_ITEM } from '../config/constants';
 import { saveBestScore, getBestScore, unlock } from '../utils/storage';
 
@@ -20,6 +20,7 @@ export class GameScene extends Phaser.Scene {
   private currentSpeed = 0;
   private slideFromLeft = true;
   private groundY!: number;
+  private currentRecipe: IngredientDef[] = [];
 
   private timerSeconds = 0;
   private timerEvent: Phaser.Time.TimerEvent | null = null;
@@ -37,6 +38,7 @@ export class GameScene extends Phaser.Scene {
 
     const startFood = (this.scene.settings.data as any)?.foodId || 'burger';
     this.foodType = getFoodType(startFood);
+    this.currentRecipe = this.generateRecipe();
     this.ingredientIndex = 0;
     this.itemsCompleted = 0;
     this.currentSpeed = s(this.foodType.baseSpeed);
@@ -123,7 +125,7 @@ export class GameScene extends Phaser.Scene {
     if (this.state !== 'sliding' || !this.slider) return;
 
     const pos = this.slider.drop();
-    const def = this.foodType.ingredients[this.ingredientIndex];
+    const def = this.currentRecipe[this.ingredientIndex];
     this.tower.placePiece(pos.x, pos.y, def);
     this.slider = null;
     this.state = 'settling';
@@ -132,7 +134,7 @@ export class GameScene extends Phaser.Scene {
   private onPieceSettled(): void {
     this.ingredientIndex++;
 
-    if (this.ingredientIndex >= this.foodType.ingredients.length) {
+    if (this.ingredientIndex >= this.currentRecipe.length) {
       this.onItemComplete();
       return;
     }
@@ -171,6 +173,7 @@ export class GameScene extends Phaser.Scene {
     });
 
     this.tower.clear();
+    this.currentRecipe = this.generateRecipe();
     this.ingredientIndex = 0;
     this.slideFromLeft = true;
 
@@ -243,7 +246,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   private spawnSlider(): void {
-    const def = this.foodType.ingredients[this.ingredientIndex];
+    const def = this.currentRecipe[this.ingredientIndex];
     const y = this.tower.getNextSlideY();
     this.slider = new Slider(this, y, def, this.currentSpeed, this.slideFromLeft);
   }
@@ -276,7 +279,7 @@ export class GameScene extends Phaser.Scene {
       this.timerText.setColor('#3a3a3a');
     }
 
-    const total = this.foodType.ingredients.length;
+    const total = this.currentRecipe.length;
     this.progressText.setText(`${this.ingredientIndex}/${total}`);
     this.scoreText.setText(this.itemsCompleted > 0 ? `×${this.itemsCompleted}` : '');
   }
@@ -364,5 +367,12 @@ export class GameScene extends Phaser.Scene {
         retryLabel.setScale(1);
       });
     });
+  }
+
+  private generateRecipe(): IngredientDef[] {
+    if (this.foodType.id === 'burger') {
+      return generateBurgerRecipe(20);
+    }
+    return this.foodType.ingredients;
   }
 }
