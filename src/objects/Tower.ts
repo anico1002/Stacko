@@ -56,10 +56,12 @@ export class Tower {
   }
 
   hasCollapsed(): boolean {
+    if (this.pieces.length < 2) return false;
+
     for (const piece of this.pieces) {
-      if (piece.body.position.y > this.groundY + s(30)) {
-        return true;
-      }
+      const body = piece.body;
+      if (body.position.y > this.groundY + s(10)) return true;
+      if (Math.abs(body.angle) > 1.2) return true;
     }
     return false;
   }

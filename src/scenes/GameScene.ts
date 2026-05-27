@@ -105,16 +105,16 @@ export class GameScene extends Phaser.Scene {
 
     this.tower.update();
 
+    if (this.tower.hasCollapsed()) {
+      this.gameOver();
+      return;
+    }
+
     if (this.state === 'sliding' && this.slider) {
       this.slider.update(delta);
     }
 
     if (this.state === 'settling') {
-      if (this.tower.hasCollapsed()) {
-        this.gameOver();
-        return;
-      }
-
       if (this.tower.isLastPieceSettled()) {
         this.onPieceSettled();
       }
