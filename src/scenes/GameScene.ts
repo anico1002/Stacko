@@ -81,9 +81,16 @@ export class GameScene extends Phaser.Scene {
     this.state = 'sliding';
     this.groundY = h - s(60);
 
+    // Background image — cover fill
+    const bg = this.add.image(w / 2, h / 2, 'bg');
+    const bgScaleX = w / bg.width;
+    const bgScaleY = h / bg.height;
+    bg.setScale(Math.max(bgScaleX, bgScaleY));
+    bg.setDepth(-1);
+
     // Center reference line
     const lineGfx = this.add.graphics();
-    lineGfx.lineStyle(s(1), 0xd0c8b8, 0.4);
+    lineGfx.lineStyle(s(1), 0xffffff, 0.12);
     lineGfx.lineBetween(w / 2, 0, w / 2, h);
 
     // Physics bounds + ground
@@ -91,9 +98,6 @@ export class GameScene extends Phaser.Scene {
     this.matter.add.rectangle(w / 2, this.groundY + s(20), w, s(40), {
       isStatic: true, friction: 0.8, label: 'ground',
     });
-    const groundLine = this.add.graphics();
-    groundLine.lineStyle(s(2), 0xc4b89a, 0.6);
-    groundLine.lineBetween(0, this.groundY, w, this.groundY);
 
     this.tower = new Tower(this, this.groundY);
 

@@ -1,6 +1,5 @@
 import Phaser from 'phaser';
 import { s, DESIGN_WIDTH, DESIGN_HEIGHT } from '../main';
-import { makeShadowedText, FONT_FAMILY } from '../utils/text';
 
 export class SplashScene extends Phaser.Scene {
   constructor() {
@@ -11,16 +10,10 @@ export class SplashScene extends Phaser.Scene {
     const w = DESIGN_WIDTH;
     const h = DESIGN_HEIGHT;
 
-    this.add.rectangle(w / 2, h / 2, w, h, 0xF5EDE0);
-
-    makeShadowedText(this, w / 2, h * 0.32, 'STACKO', 72, '#e57b1f', '#000000', 6);
-
-    this.add.text(w / 2, h * 0.32 + s(58), 'Tap. Stack. Don\'t Topple.', {
-      fontFamily: FONT_FAMILY,
-      fontSize: `${s(18)}px`,
-      color: '#8a8a8a',
-      align: 'center',
-    }).setOrigin(0.5);
+    const splash = this.add.image(w / 2, h / 2, 'splash');
+    const scaleX = w / splash.width;
+    const scaleY = h / splash.height;
+    splash.setScale(Math.max(scaleX, scaleY));
 
     const btnY = h - s(85);
     const btn = this.add.image(w / 2, btnY, 'btn_play');
@@ -43,7 +36,7 @@ export class SplashScene extends Phaser.Scene {
 
     btn.on('pointerup', () => {
       btn.setScale(btnScale);
-      this.cameras.main.fadeOut(280, 245, 237, 224);
+      this.cameras.main.fadeOut(280, 0, 0, 0);
       this.cameras.main.once('camerafadeoutcomplete', () => {
         this.scene.start('GameScene');
       });
@@ -53,6 +46,6 @@ export class SplashScene extends Phaser.Scene {
       btn.setScale(btnScale);
     });
 
-    this.cameras.main.fadeIn(380, 245, 237, 224);
+    this.cameras.main.fadeIn(380, 0, 0, 0);
   }
 }

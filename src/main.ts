@@ -39,7 +39,7 @@ export const DESIGN_HEIGHT = _vpH * RENDER_SCALE;
 const config: Phaser.Types.Core.GameConfig = {
   type: Phaser.AUTO,
   parent: 'game',
-  backgroundColor: '#F5EDE0',
+  backgroundColor: '#1a2a4a',
   scale: {
     mode: Phaser.Scale.NONE,
     width: DESIGN_WIDTH,
