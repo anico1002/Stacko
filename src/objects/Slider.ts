@@ -32,9 +32,7 @@ export class Slider {
       img.setDepth(50);
       this.visual = img;
     } else {
-      const darker = Phaser.Display.Color.ValueToColor(def.color).darken(20).color;
       const rect = scene.add.rectangle(startX, y, w, h, def.color);
-      rect.setStrokeStyle(s(2), darker);
       rect.setDepth(50);
       this.visual = rect;
     }

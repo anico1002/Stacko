@@ -28,9 +28,7 @@ export class Ingredient {
       img.setScale(Math.max(scaleX, scaleY));
       this.visual = img;
     } else {
-      const darker = Phaser.Display.Color.ValueToColor(def.color).darken(20).color;
       const rect = scene.add.rectangle(x, y, w, h, def.color);
-      rect.setStrokeStyle(s(2), darker);
       this.visual = rect;
     }
   }

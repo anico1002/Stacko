@@ -53,7 +53,7 @@ const config: Phaser.Types.Core.GameConfig = {
     default: 'matter',
     matter: {
       gravity: { x: 0, y: 1.4 },
-      debug: true,
+      debug: false,
     },
   },
   scene: [BootScene, SplashScene, GameScene],

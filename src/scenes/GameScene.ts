@@ -88,11 +88,6 @@ export class GameScene extends Phaser.Scene {
     bg.setScale(Math.max(bgScaleX, bgScaleY));
     bg.setDepth(-1);
 
-    // Center reference line
-    const lineGfx = this.add.graphics();
-    lineGfx.lineStyle(s(1), 0xffffff, 0.12);
-    lineGfx.lineBetween(w / 2, 0, w / 2, h);
-
     // Physics bounds + ground
     this.matter.world.setBounds(0, 0, w, h, s(20), true, true, false, true);
     this.matter.add.rectangle(w / 2, this.groundY + s(20), w, s(40), {
