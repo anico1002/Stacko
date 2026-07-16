@@ -51,6 +51,14 @@ export class Tower {
     return this.pieces.length;
   }
 
+  getPieces(): Ingredient[] {
+    return this.pieces;
+  }
+
+  getPredictedTopY(): number {
+    return this.predictedTopY;
+  }
+
   clear(): void {
     for (const piece of this.pieces) {
       piece.destroy(this.scene);

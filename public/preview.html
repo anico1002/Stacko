@@ -59,6 +59,19 @@
     font-size: 13px;
     letter-spacing: 0.05em;
   }
+  .label { text-align: center; }
+  .label .onepager {
+    display: inline-block;
+    margin-bottom: 12px;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    color: rgba(255,255,255,0.92);
+  }
+  .label .onepager:hover { opacity: 0.8; }
+  .label .cap { display: block; }
 </style>
 </head>
 <body>
@@ -67,6 +80,9 @@
       <iframe src="/" title="Stacko"></iframe>
     </div>
   </div>
-  <p class="label">Stacko — iPhone 14 preview</p>
+  <p class="label">
+    <a href="onepager-en.html" target="_blank" rel="noopener" class="onepager">One-Pager</a>
+    <span class="cap">Stacko — iPhone 14 preview</span>
+  </p>
 </body>
 </html>

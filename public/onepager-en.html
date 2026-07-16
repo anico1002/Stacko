@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Stacko — Concept Document</title>
+<style>
+  @page { size: A4; margin: 16mm 14mm; }
+  :root {
+    --primary: #c9621f;
+    --primary-deep: #7a3a10;
+    --primary-soft: #e57b1f;
+    --accent: #7ed957;
+    --accent-deep: #4a8a36;
+    --accent-soft: #ecf9e2;
+    --warn: #ff8a3d;
+    --bad:  #ff5252;
+    --ink: #1f1410;
+    --muted: #6a574c;
+    --rule: #e3d6cc;
+    --bg-card: #fbf3ec;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink);
+    line-height: 1.5;
+    font-size: 10.5pt;
+    margin: 0;
+    padding: 16mm 14mm;
+    max-width: 210mm;
+  }
+  header {
+    border-bottom: 2pt solid var(--primary-deep);
+    padding-bottom: 10pt;
+    margin-bottom: 16pt;
+  }
+  h1 {
+    font-size: 26pt;
+    line-height: 1.05;
+    margin: 0 0 4pt;
+    letter-spacing: -0.02em;
+    color: var(--primary-deep);
+    font-weight: 800;
+  }
+  .tagline {
+    font-size: 12pt;
+    color: var(--primary);
+    margin: 0 0 8pt;
+    font-style: italic;
+  }
+  .meta {
+    font-size: 9pt;
+    color: var(--muted);
+    margin: 0;
+    display: flex;
+    gap: 12pt;
+    flex-wrap: wrap;
+  }
+  .meta span { display: inline-flex; align-items: baseline; }
+  .meta b { color: var(--ink); font-weight: 600; }
+  h2 {
+    font-size: 11pt;
+    margin: 18pt 0 6pt;
+    color: var(--primary-deep);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-weight: 700;
+    border-bottom: 1pt solid var(--rule);
+    padding-bottom: 2pt;
+  }
+  h3 {
+    font-size: 10.5pt;
+    margin: 10pt 0 3pt;
+    color: var(--ink);
+    font-weight: 700;
+  }
+  p { margin: 0 0 6pt; }
+  ul { margin: 0 0 8pt; padding-left: 16pt; }
+  li { margin-bottom: 3pt; }
+  li strong { color: var(--primary-deep); }
+  .card {
+    background: var(--bg-card);
+    border-left: 3pt solid var(--primary);
+    padding: 8pt 12pt;
+    margin: 4pt 0 8pt;
+    border-radius: 0 4pt 4pt 0;
+  }
+  .card-future {
+    background: var(--accent-soft);
+    border-left: 3pt solid var(--accent-deep);
+  }
+  .pill {
+    display: inline-block;
+    padding: 1pt 7pt;
+    border-radius: 8pt;
+    background: var(--bg-card);
+    color: var(--primary-deep);
+    font-size: 8.5pt;
+    font-weight: 700;
+    margin-right: 3pt;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+  }
+  .pill-good { background: var(--accent-soft); color: var(--accent-deep); }
+  .pill-warn { background: #fff0e0; color: #c0541a; }
+  .pill-bad  { background: #ffe5e5; color: #b22020; }
+  .cta {
+    margin: 14pt 0;
+    padding: 12pt 16pt;
+    background: var(--primary-deep);
+    color: #fff;
+    border-radius: 6pt;
+    display: flex;
+    flex-direction: column;
+    gap: 4pt;
+  }
+  .cta .label {
+    font-size: 8.5pt;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    opacity: 0.7;
+  }
+  .cta a {
+    color: #fff;
+    font-weight: 700;
+    font-size: 13pt;
+    text-decoration: none;
+    word-break: break-all;
+  }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14pt;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 9.5pt;
+    margin: 4pt 0 8pt;
+  }
+  th {
+    background: var(--primary-deep);
+    color: #fff;
+    padding: 4pt 8pt;
+    text-align: left;
+    font-size: 8.5pt;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  td {
+    padding: 3pt 8pt;
+    border-bottom: 0.5pt solid var(--rule);
+  }
+  tr:nth-child(even) td { background: #faf3ec; }
+  .footer {
+    margin-top: 22pt;
+    padding-top: 10pt;
+    border-top: 1pt solid var(--rule);
+    font-size: 8.5pt;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+  }
+  @media print {
+    body { padding: 0; }
+    .pagebreak { page-break-before: always; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Stacko</h1>
+  <p class="tagline">Stack ingredients with real physics and reach the moving target line before the timer pushes it to the ceiling.</p>
+  <p class="meta">
+    <span><b>Type</b>&nbsp;·&nbsp;Casual / Skill / Survival</span>
+    <span><b>Platform</b>&nbsp;·&nbsp;Mobile-first web (Phaser 4 + Matter.js)</span>
+    <span><b>Status</b>&nbsp;·&nbsp;Playable prototype</span>
+    <span><b>Session</b>&nbsp;·&nbsp;~30 s – 3 min</span>
+  </p>
+</header>
+
+<h2>Concept</h2>
+<p>
+  A horizontal slider travels at the top of the screen carrying ingredients that enter from a random
+  side. One tap releases the piece; physics do the rest. A dashed horizontal line marks the minimum
+  height a tower must reach to score a stack. At the start of each theme the line sits low and 4-5
+  pieces are enough; as the timer drains, the line climbs to the ceiling and demands much taller
+  towers. The single objective is to <strong>chain as many stacks as possible inside the available
+  time</strong> before the timer expires or the tower collapses.
+</p>
+
+<h2>Design Pillars</h2>
+<div class="grid-2">
+  <div>
+    <h3>1. Readable precision</h3>
+    <p>
+      Every drop emits a signed value based on the slider's travel direction: positive = overshot
+      the center, negative = stopped short. The popup floats next to the piece as it lands and
+      communicates the error instantly in a stable unit the player can learn.
+    </p>
+  </div>
+  <div>
+    <h3>2. Accumulated punishment</h3>
+    <p>
+      Each non-perfect drop adds magnitude to the <em>stability index</em>. While it's below zero,
+      placing a new piece applies horizontal force and angular impulse to the existing tower. A
+      clean stack stays still; a sloppy stack starts to wobble on its own.
+    </p>
+  </div>
+  <div>
+    <h3>3. Directional reward</h3>
+    <p>
+      Landing within 2.5 % of the center = <span class="pill pill-good">0.00 green</span>. Reward:
+      <strong>+2 s</strong> on the timer + green scale flash. The target line is monotonic, so the
+      time bonus doesn't push it back down — it freezes it. Double reward for the center.
+    </p>
+  </div>
+  <div>
+    <h3>4. Timer ⇄ target line</h3>
+    <p>
+      No stack-count gates. While the theme timer runs, you keep stacking. The line rises as a
+      function of the timer; when it expires, the game advances to the next theme carrying the
+      accumulated speed. A collapsing tower = instant game over.
+    </p>
+  </div>
+</div>
+
+<h2>Drop Mechanic · Precision Bands</h2>
+<div class="card">
+  <strong>Signed value rounded to 2 decimals</strong>, categorised by colour:
+  <ul>
+    <li><span class="pill pill-good">0.00 green</span> <strong>±2.5 % from center</strong> · <strong>+2 s</strong> on the timer + green scale flash. Recovers 0.05 of the stability index (capped at 0).</li>
+    <li><span class="pill pill-warn">±0.01 – ±0.10 orange</span> <strong>Good but not perfect drop</strong> · Stability index drops, tower starts to wobble slightly.</li>
+    <li><span class="pill pill-bad">±0.11+ red</span> <strong>Bad drop</strong> · Heavy hit to the stability index, noticeable wobble, imminent collapse risk.</li>
+  </ul>
+</div>
+
+<h2>Completion Mechanic · Target Line</h2>
+<div class="card">
+  A dashed horizontal line rendered at runtime on top of the background. Its Y position interpolates
+  linearly from a low offset (~5 small pieces enough) to a high one (~12-15 pieces with shrink
+  applied) over the theme timer. A stack is considered complete when the predicted tower height
+  reaches the line — physical position isn't used, so wobble doesn't unfairly penalise. The recipe
+  cycles indefinitely so any height can always be reached. The line is <strong>monotonic</strong>:
+  it never goes back down, not even when the timer rises from a bonus.
+</div>
+
+<h2>Skill-Based Difficulty Layers</h2>
+<table>
+  <tr><th>Layer</th><th>What it does</th><th>How to counter</th></tr>
+  <tr><td>Rising target line</td><td>Climbs with the theme timer, from low to nearly the HUD.</td><td>Chain fast at the start to bank cheap points.</td></tr>
+  <tr><td>Intra-dish shrink</td><td>Each piece in a dish is 0.96× the previous (cap 0.55×).</td><td>Aim tighter as the stack grows.</td></tr>
+  <tr><td>Sinusoidal speed</td><td>Slider accelerates through the center (×1.0 edges, ×1.4 center).</td><td>Anticipate the peak: release before the apex.</td></tr>
+  <tr><td>Per-stack ramp</td><td>After each completed stack the slider starts 10 % faster.</td><td>Recalibrate timing before the first drop of the dish.</td></tr>
+  <tr><td>Cross-theme accel</td><td>Theme change adds +1 ramp on top of accumulated speed.</td><td>Reaching ice cream fast = starts very fast.</td></tr>
+  <tr><td>Random direction</td><td>Each piece independently chooses L→R or R→L.</td><td>Read the popup sign as feedback for your weak side.</td></tr>
+  <tr><td>Ghost piece</td><td>Slider blinks in alpha (burger and ice cream only).</td><td>Memorise trajectory instead of relying on final visual position.</td></tr>
+</table>
+
+<h3>Blink Intensity per Theme</h3>
+<table>
+  <tr><th>Theme</th><th>Blink</th><th>Cycle</th><th>Min alpha</th></tr>
+  <tr><td>Cake</td><td>—</td><td>—</td><td>1.00 (steady)</td></tr>
+  <tr><td>Hamburger</td><td>Mild</td><td>280 ms</td><td>0.55</td></tr>
+  <tr><td>Ice Cream</td><td>Aggressive</td><td>180 ms</td><td>0.30</td></tr>
+</table>
+
+<div class="pagebreak"></div>
+
+<h2>Theme Progression</h2>
+<table>
+  <tr><th>Theme</th><th>Timer</th><th>Ingredients</th><th>Base speed</th><th>Notes</th></tr>
+  <tr><td>Cake</td><td>75 s</td><td>12 layers (base + fillers + cream top)</td><td>200 px/s</td><td>Implicit tutorial · no blink</td></tr>
+  <tr><td>Hamburger</td><td>90 s</td><td>15 layers (bun + fixed patty + fillers + bun)</td><td>Inherits + ×1.10</td><td>Mild blink · taller structure</td></tr>
+  <tr><td>Ice Cream</td><td>60 s</td><td>12 layers (waffle bowl + scoops)</td><td>Inherits + ×1.10</td><td>Short timer · aggressive blink · lighter pieces</td></tr>
+</table>
+
+<h2>Session Flow</h2>
+<ol>
+  <li>Run starts on <strong>Cake</strong> with 75 s. Slow slider, no blink, line near the floor.</li>
+  <li>You stack until you touch the line → green <strong>“+1 cake!”</strong>, tower clears, next slider is faster. The line keeps creeping up.</li>
+  <li>When the timer hits 0, the <strong>NEW: Hamburger!</strong> transition plays and the next theme starts with the accumulated speed + bump, line reset to the low offset.</li>
+  <li>Repeat with burger → ice cream. After ice cream's timer ends, the run is over with the per-theme breakdown.</li>
+  <li>Instant game over if the tower collapses at any point.</li>
+</ol>
+
+<h2>Progression & Retention (Roadmap)</h2>
+<p>
+  The core is closed with 3 themes plus timer + rising target line. The retention strategy rests on
+  three layers that extend the loop beyond the 2-3 minute run.
+</p>
+
+<h3>Layer 1 · Core mechanic extensions</h3>
+<div class="card card-future">
+  <strong>Live center</strong> — the vertical reference line for the 0.00 isn't fixed at the screen
+  center, but wherever the <strong>first piece (base)</strong> of the dish lands. A bad base
+  inherits its offset to every subsequent drop. Implementation: dashed line rendered dynamically,
+  not hardcoded into the PNG. Rewards placing the base well.
+</div>
+<div class="card card-future">
+  <strong>Combo mode · clean dish</strong> — finish a whole dish without a single red drop (all
+  green and orange) and the next dish starts with <strong>+5 s</strong> on top of the theme timer.
+  Rewards consistency, not isolated perfects.
+</div>
+
+<h3>Layer 2 · Meta-game (session to session)</h3>
+<ul>
+  <li><strong>Per-theme best score</strong> persisted in LocalStorage (already implemented). Visible on game over and on splash.</li>
+  <li><strong>Daily challenge:</strong> shared seed of the day (same ingredient order and slider direction for everyone). “Share your score” button via clipboard. No backend required.</li>
+  <li><strong>Local achievements:</strong> <em>10 perfects in a session</em>, <em>clean dish with no reds</em>, <em>reach ice cream without falling</em>, <em>100 % ice cream completion</em>. Toast on unlock, list on a Stats screen.</li>
+  <li><strong>Endless mode:</strong> after clearing ice cream, the line keeps rising and speed keeps stacking indefinitely until collapse. Designed as an opt-in “hard mode” from the splash.</li>
+  <li><strong>Run modifiers:</strong> selectors from the splash (no random wind — all under user control): <em>single direction only</em>, <em>aggressive shrink</em>, <em>blink from cake</em>. Each modifier unlocks a visual badge on winning.</li>
+</ul>
+
+<h3>Layer 3 · Future content</h3>
+<ul>
+  <li><strong>New themes:</strong> sushi (rolls that come apart easily), pizza (triangular slices = different wobble), taco (curved stacking). Each brings a specific physics variation.</li>
+  <li><strong>Ingredient skins:</strong> cosmetic packs unlockable via milestones (e.g. red velvet, vegan burger, mochi). Art only, no mechanics change.</li>
+  <li><strong>Time-of-day variants:</strong> breakfast / lunch / dinner recipes that rotate with the device's real time. A small touch to invite different sessions throughout the day.</li>
+  <li><strong>Global leaderboard (optional):</strong> best total run (sum of stacks across the 3 themes) per week. Requires a light backend — out of MVP scope.</li>
+</ul>
+
+<h2>HUD</h2>
+<ul>
+  <li><strong>Left:</strong> score = completed stacks in the current theme.</li>
+  <li><strong>Center top:</strong> mm:ss timer, white default, green during perfect flash, red under 10 s.</li>
+  <li><strong>Center bottom:</strong> orange progress bar mirroring the timer.</li>
+  <li><strong>Target line:</strong> semi-transparent white dashed line, rises in runtime with the timer.</li>
+  <li><strong>Precision popup:</strong> spawns next to the landed piece, rises 50 px, fades over 850 ms.</li>
+  <li><strong>Positive messages:</strong> all in green (<code>#7ed957</code>): <code>+1 cake!</code>, <code>NEW: Burger!</code>, game over score.</li>
+</ul>
+
+<h2>Controls</h2>
+<p>
+  <strong>Mobile (primary):</strong> a single tap anywhere on the screen drops the piece. No
+  dragging, no multitouch. <code>touch-action: none</code> so the browser does not interfere. Debug
+  shortcut: tapping the score zone skips to the next theme.
+</p>
+
+<h2>Aesthetic</h2>
+<ul>
+  <li><strong>Typography:</strong> Lilita One — all UI and popups use <em>shadowed text</em> style.</li>
+  <li><strong>Ingredients:</strong> real PNG assets for cakes, burgers and ice creams. 3 px physical chamfer per piece.</li>
+  <li><strong>Background:</strong> warm kitchen illustration with the dashed center line.</li>
+  <li><strong>Semantic colours:</strong> green <code>#7ed957</code> = positive, orange <code>#ff8a3d</code> = warning, red <code>#ff5252</code> = bad, amber <code>#e57b1f</code> = progression.</li>
+</ul>
+
+<div class="cta">
+  <span class="label">Playable prototype</span>
+  <a href="https://stacko-game.vercel.app/preview.html">stacko-game.vercel.app/preview.html</a>
+</div>
+
+<h2>Tech Stack</h2>
+<p>
+  Phaser 4 (WebGL) · Matter.js (real physics) · Vite · TypeScript · Liquid 390×844 viewport with DPR
+  scaling · LocalStorage for per-theme best score · Vercel deploy · PWA-ready with 192/512 icons.
+</p>
+
+<div class="footer">
+  <span>Stacko — Concept document v1.0</span>
+  <span>May 2026</span>
+</div>
+
+</body>
+</html>

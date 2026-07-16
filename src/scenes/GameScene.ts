@@ -8,6 +8,40 @@ import { saveBestScore, getBestScore, unlock } from '../utils/storage';
 
 const FONT_FAMILY = '"Lilita One", system-ui, -apple-system, sans-serif';
 
+// Signed offset = direction_of_travel * (dropX - center) / halfWidth
+//   positive = overshot the center, negative = stopped short.
+// 0.00 (within PERFECT_WINDOW) = green, reward +2s on timer.
+// |signed| ≤ 0.10 = orange. |signed| > 0.10 = red.
+const PERFECT_WINDOW = 0.025;
+const ORANGE_LIMIT = 0.10;
+const COLOR_PERFECT = '#7ed957';
+const COLOR_NEAR = '#ff8a3d';
+const COLOR_FAR = '#ff5252';
+const PERFECT_TIME_BONUS_S = 2;
+
+// Each successive piece within a stack shrinks by this factor (both axes).
+const SHRINK_PER_PIECE = 0.96;
+const MIN_PIECE_SCALE = 0.55;
+
+// Ghosting: slider blinks (alpha yoyo) more aggressively the deeper into the run.
+// Keyed by FoodType.id. null = no blink.
+const BLINK_BY_THEME: Record<string, { minAlpha: number; duration: number } | null> = {
+  cake: null,
+  burger: { minAlpha: 0.55, duration: 280 },
+  icecream: { minAlpha: 0.30, duration: 180 },
+};
+
+// Horizontal target line. Stack completes when predictedTopY ≤ targetY.
+// Line interpolates linearly from LOW (near ground, ~5 pieces) to HIGH (~12-15 pieces)
+// as the theme timer drains. Progress is monotonic — it never moves back down.
+const TARGET_OFFSET_LOW = 220;
+const TARGET_OFFSET_HIGH = 560;
+const TARGET_DASH = 14;
+const TARGET_GAP = 8;
+const TARGET_COLOR = 0xffffff;
+const TARGET_ALPHA = 0.55;
+const TARGET_STROKE_PX = 2;
+
 function makeShadowedText(
   scene: Phaser.Scene,
   x: number,
@@ -45,12 +79,18 @@ export class GameScene extends Phaser.Scene {
   private ingredientIndex = 0;
   private itemsCompleted = 0;
   private currentSpeed = 0;
-  private slideFromLeft = true;
   private groundY!: number;
   private currentRecipe: IngredientDef[] = [];
 
   private timerSeconds = 0;
   private timerEvent: Phaser.Time.TimerEvent | null = null;
+
+  private stabilityIndex = 0;
+  private timerFlashing = false;
+
+  private targetY = 0;
+  private targetProgress = 0;
+  private targetLineGfx!: Phaser.GameObjects.Graphics;
 
   // HUD texts
   private timerShadow!: Phaser.GameObjects.Text;
@@ -77,9 +117,9 @@ export class GameScene extends Phaser.Scene {
     this.ingredientIndex = 0;
     this.itemsCompleted = 0;
     this.currentSpeed = s(this.foodType.baseSpeed);
-    this.slideFromLeft = true;
     this.state = 'sliding';
     this.groundY = h - s(60);
+    this.stabilityIndex = 0;
 
     // Background image — cover fill
     const bg = this.add.image(w / 2, h / 2, 'bg');
@@ -94,6 +134,12 @@ export class GameScene extends Phaser.Scene {
     });
 
     this.tower = new Tower(this, this.groundY);
+
+    this.targetProgress = 0;
+    this.targetY = this.groundY - s(TARGET_OFFSET_LOW);
+    this.targetLineGfx = this.add.graphics();
+    this.targetLineGfx.setDepth(40);
+    this.redrawTargetLine();
 
     // ── HUD — Memory-Mahjong / Ping Pong KeepUp layout ──
     const hudTopClearance = Math.max(s(47), s(56));
@@ -150,7 +196,7 @@ export class GameScene extends Phaser.Scene {
         this.ingredientIndex = 0;
         this.itemsCompleted = 0;
         this.currentSpeed = s(nextFood.baseSpeed);
-        this.slideFromLeft = true;
+        this.stabilityIndex = 0;
         this.resetTimer();
         this.spawnSlider();
         this.updateHUD();
@@ -237,6 +283,7 @@ export class GameScene extends Phaser.Scene {
     if (this.state === 'gameover') return;
 
     this.tower.update();
+    this.updateTargetLine();
 
     if (this.tower.hasCollapsed()) {
       this.gameOver();
@@ -248,24 +295,145 @@ export class GameScene extends Phaser.Scene {
     }
   }
 
+  private updateTargetLine(): void {
+    // Linear interp tied to the theme timer. Monotonic: never moves back down
+    // even if perfect-drop bonuses temporarily push timerSeconds back up.
+    const themeTimer = this.foodType.timer;
+    const newProgress = Math.max(0, Math.min(1, 1 - this.timerSeconds / themeTimer));
+    if (newProgress > this.targetProgress) {
+      this.targetProgress = newProgress;
+    }
+    const offset = TARGET_OFFSET_LOW + (TARGET_OFFSET_HIGH - TARGET_OFFSET_LOW) * this.targetProgress;
+    const newTargetY = this.groundY - s(offset);
+    if (newTargetY !== this.targetY) {
+      this.targetY = newTargetY;
+      this.redrawTargetLine();
+    }
+  }
+
+  private redrawTargetLine(): void {
+    this.targetLineGfx.clear();
+    this.targetLineGfx.lineStyle(s(TARGET_STROKE_PX), TARGET_COLOR, TARGET_ALPHA);
+    const dash = s(TARGET_DASH);
+    const gap = s(TARGET_GAP);
+    let x = 0;
+    while (x < DESIGN_WIDTH) {
+      const end = Math.min(x + dash, DESIGN_WIDTH);
+      this.targetLineGfx.lineBetween(x, this.targetY, end, this.targetY);
+      x += dash + gap;
+    }
+  }
+
   private onTap(): void {
     if (this.state !== 'sliding' || !this.slider) return;
 
+    const dropDir = this.slider.getDirection();
+    const def = this.slider.def; // already-shrunk def from spawnSlider
     const pos = this.slider.drop();
-    const def = this.currentRecipe[this.ingredientIndex];
     this.tower.placePiece(pos.x, pos.y, def);
     this.slider = null;
 
+    this.applyPrecisionAndWobble(pos.x, pos.y, dropDir);
+
     this.ingredientIndex++;
 
-    if (this.ingredientIndex >= this.currentRecipe.length) {
+    if (this.tower.getPredictedTopY() <= this.targetY) {
       this.onItemComplete();
       return;
     }
 
-    this.slideFromLeft = !this.slideFromLeft;
     this.spawnSlider();
     this.updateHUD();
+  }
+
+  private applyPrecisionAndWobble(dropX: number, dropY: number, travelDir: number): void {
+    const center = DESIGN_WIDTH / 2;
+    const halfW = DESIGN_WIDTH / 2;
+    // Positive = overshot center in direction of travel; negative = stopped short.
+    const rawSigned = (travelDir * (dropX - center)) / halfW;
+
+    let value: number;
+    if (Math.abs(rawSigned) < PERFECT_WINDOW) {
+      value = 0;
+    } else {
+      value = Math.round(rawSigned * 100) / 100;
+    }
+
+    const abs = Math.abs(value);
+    let color: string;
+    let label: string;
+    const isPerfect = value === 0;
+
+    if (isPerfect) {
+      color = COLOR_PERFECT;
+      label = '0.00';
+    } else {
+      color = abs <= ORANGE_LIMIT ? COLOR_NEAR : COLOR_FAR;
+      const sign = value > 0 ? '+' : '-';
+      label = `${sign}${abs.toFixed(2)}`;
+    }
+
+    this.showPrecisionPopup(dropX, dropY, label, color, isPerfect);
+
+    if (isPerfect) {
+      this.timerSeconds += PERFECT_TIME_BONUS_S;
+      this.flashTimerGreen();
+      this.updateHUD();
+      // small recovery so a streak of perfects can climb out of accumulated wobble
+      this.stabilityIndex = Math.min(this.stabilityIndex + 0.05, 0);
+      return;
+    }
+
+    this.stabilityIndex -= abs;
+    if (this.stabilityIndex < 0) {
+      const intensity = Math.min(Math.abs(this.stabilityIndex), 0.3);
+      const pieces = this.tower.getPieces();
+      // skip the freshly-placed piece (last) so it can settle naturally
+      for (let i = 0; i < pieces.length - 1; i++) {
+        const body = pieces[i].body;
+        const d = Math.random() < 0.5 ? -1 : 1;
+        body.force.x += d * 0.0025 * intensity * body.mass;
+        body.angularVelocity += (Math.random() - 0.5) * 0.06 * intensity;
+      }
+    }
+  }
+
+  private showPrecisionPopup(x: number, y: number, label: string, color: string, isPerfect: boolean): void {
+    const fontPx = isPerfect ? 24 : 20;
+    const popup = makeShadowedText(this, x, y - s(20), fontPx, label, color, 3);
+    popup.shadow.setDepth(180);
+    popup.main.setDepth(181);
+
+    const startScale = isPerfect ? 1.3 : 1.0;
+    popup.main.setScale(startScale);
+    popup.shadow.setScale(startScale);
+
+    this.tweens.add({
+      targets: [popup.main, popup.shadow],
+      y: y - s(70),
+      alpha: 0,
+      scaleX: isPerfect ? 1.0 : 0.85,
+      scaleY: isPerfect ? 1.0 : 0.85,
+      duration: 850,
+      ease: 'Cubic.easeOut',
+      onComplete: () => { popup.shadow.destroy(); popup.main.destroy(); },
+    });
+  }
+
+  private flashTimerGreen(): void {
+    this.timerFlashing = true;
+    this.timerMain.setColor(COLOR_PERFECT);
+    this.tweens.add({
+      targets: [this.timerMain, this.timerShadow],
+      scaleX: 1.25, scaleY: 1.25,
+      duration: 150,
+      yoyo: true,
+      ease: 'Sine.easeOut',
+    });
+    this.time.delayedCall(700, () => {
+      this.timerFlashing = false;
+      this.updateHUD();
+    });
   }
 
   private onItemComplete(): void {
@@ -274,9 +442,8 @@ export class GameScene extends Phaser.Scene {
 
     const w = DESIGN_WIDTH;
     const h = DESIGN_HEIGHT;
-    const nextFood = this.checkUnlock();
 
-    const ct = makeShadowedText(this, w / 2, h / 2, 36, `+1 ${this.foodType.label}!`, '#e57b1f');
+    const ct = makeShadowedText(this, w / 2, h / 2, 36, `+1 ${this.foodType.label}!`, COLOR_PERFECT);
     ct.shadow.setDepth(200);
     ct.main.setDepth(201);
 
@@ -292,35 +459,39 @@ export class GameScene extends Phaser.Scene {
     this.tower.clear();
     this.currentRecipe = this.generateRecipe();
     this.ingredientIndex = 0;
-    this.slideFromLeft = true;
+    this.stabilityIndex = 0;
 
-    if (nextFood) {
-      this.showUnlockTransition(nextFood);
-    } else {
-      this.spawnSlider();
-      this.updateHUD();
-      this.state = 'sliding';
-    }
+    this.spawnSlider();
+    this.updateHUD();
+    this.state = 'sliding';
   }
 
-  private checkUnlock(): FoodType | null {
-    for (const food of FOOD_TYPES) {
-      if (food.unlockAfter &&
-          food.unlockAfter.type === this.foodType.id &&
-          this.itemsCompleted >= food.unlockAfter.count) {
-        unlock(food.id);
-        return food;
-      }
+  private handleTimerExpired(): void {
+    if (this.state === 'gameover') return;
+
+    const currentIdx = FOOD_TYPES.findIndex(f => f.id === this.foodType.id);
+    const nextFood = FOOD_TYPES[currentIdx + 1];
+    if (!nextFood) {
+      this.gameOver();
+      return;
     }
-    return null;
+
+    saveBestScore(this.foodType.id, this.itemsCompleted);
+    unlock(nextFood.id);
+
+    this.timerEvent?.destroy();
+    this.timerEvent = null;
+    if (this.slider) { this.slider.drop(); this.slider = null; }
+    this.tower.clear();
+    this.state = 'intro'; // disable taps during transition
+    this.showThemeTransition(nextFood);
   }
 
-  private showUnlockTransition(nextFood: FoodType): void {
+  private showThemeTransition(nextFood: FoodType): void {
     const w = DESIGN_WIDTH;
     const h = DESIGN_HEIGHT;
-    saveBestScore(this.foodType.id, this.itemsCompleted);
 
-    const ut = makeShadowedText(this, w / 2, h / 2, 40, `NEW: ${nextFood.label}!`, '#ffd54f');
+    const ut = makeShadowedText(this, w / 2, h / 2, 40, `NEW: ${nextFood.label}!`, COLOR_PERFECT);
     ut.shadow.setDepth(200); ut.main.setDepth(201);
     ut.main.setAlpha(0); ut.shadow.setAlpha(0);
     ut.main.setScale(0.5); ut.shadow.setScale(0.5);
@@ -339,8 +510,12 @@ export class GameScene extends Phaser.Scene {
           ut.shadow.destroy(); ut.main.destroy();
           this.foodType = nextFood;
           this.currentRecipe = this.generateRecipe();
+          this.ingredientIndex = 0;
           this.itemsCompleted = 0;
-          this.currentSpeed = s(nextFood.baseSpeed);
+          this.stabilityIndex = 0;
+          this.targetProgress = 0;
+          // Keep current speed (don't reset to nextFood.baseSpeed) + one extra bump for the theme jump.
+          this.currentSpeed *= SPEED_RAMP_PER_ITEM;
           this.resetTimer();
           this.spawnSlider();
           this.updateHUD();
@@ -351,9 +526,18 @@ export class GameScene extends Phaser.Scene {
   }
 
   private spawnSlider(): void {
-    const def = this.currentRecipe[this.ingredientIndex];
+    // Recipe cycles indefinitely so a high target line can always be reached.
+    const baseDef = this.currentRecipe[this.ingredientIndex % this.currentRecipe.length];
+    const shrink = Math.max(Math.pow(SHRINK_PER_PIECE, this.ingredientIndex), MIN_PIECE_SCALE);
+    const def: IngredientDef = {
+      ...baseDef,
+      width: baseDef.width * shrink,
+      height: baseDef.height * shrink,
+    };
     const y = this.tower.getNextSlideY();
-    this.slider = new Slider(this, y, def, this.currentSpeed, this.slideFromLeft);
+    const fromLeft = Math.random() < 0.5;
+    const blink = BLINK_BY_THEME[this.foodType.id] ?? null;
+    this.slider = new Slider(this, y, def, this.currentSpeed, fromLeft, blink);
   }
 
   private startTimer(): void {
@@ -366,7 +550,7 @@ export class GameScene extends Phaser.Scene {
         this.timerSeconds--;
         if (this.timerSeconds < 0) this.timerSeconds = 0;
         this.updateHUD();
-        if (this.timerSeconds <= 0) this.gameOver();
+        if (this.timerSeconds <= 0) this.handleTimerExpired();
       },
       loop: true,
     });
@@ -388,10 +572,12 @@ export class GameScene extends Phaser.Scene {
     this.timerMain.setText(timerStr);
     this.timerShadow.setText(timerStr);
 
-    if (this.timerSeconds <= 10) {
-      this.timerMain.setColor('#ff6b6b');
-    } else {
-      this.timerMain.setColor('#ffffff');
+    if (!this.timerFlashing) {
+      if (this.timerSeconds <= 10) {
+        this.timerMain.setColor('#ff6b6b');
+      } else {
+        this.timerMain.setColor('#ffffff');
+      }
     }
 
     // Score
@@ -436,7 +622,7 @@ export class GameScene extends Phaser.Scene {
       const title = makeShadowedText(this, w / 2, h * 0.3, 42, 'GAME OVER', '#ffffff', 5);
       title.shadow.setDepth(151); title.main.setDepth(152);
 
-      const score = makeShadowedText(this, w / 2, h * 0.4, 26, `${this.foodType.label}: ×${this.itemsCompleted}`, '#e57b1f');
+      const score = makeShadowedText(this, w / 2, h * 0.4, 26, `${this.foodType.label}: ×${this.itemsCompleted}`, COLOR_PERFECT);
       score.shadow.setDepth(151); score.main.setDepth(152);
 
       const best = getBestScore(this.foodType.id);

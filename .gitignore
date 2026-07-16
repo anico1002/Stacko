@@ -4,3 +4,9 @@ dist/
 *.local
 .vercel/
 .vercel
+build/
+*.log
+.env
+.env.*
+.vite/
+coverage/

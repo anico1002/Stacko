@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Stacko — Documento de Concepto</title>
+<style>
+  @page { size: A4; margin: 16mm 14mm; }
+  :root {
+    --primary: #c9621f;
+    --primary-deep: #7a3a10;
+    --primary-soft: #e57b1f;
+    --accent: #7ed957;
+    --accent-deep: #4a8a36;
+    --accent-soft: #ecf9e2;
+    --warn: #ff8a3d;
+    --bad:  #ff5252;
+    --ink: #1f1410;
+    --muted: #6a574c;
+    --rule: #e3d6cc;
+    --bg-card: #fbf3ec;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink);
+    line-height: 1.5;
+    font-size: 10.5pt;
+    margin: 0;
+    padding: 16mm 14mm;
+    max-width: 210mm;
+  }
+  header {
+    border-bottom: 2pt solid var(--primary-deep);
+    padding-bottom: 10pt;
+    margin-bottom: 16pt;
+  }
+  h1 {
+    font-size: 26pt;
+    line-height: 1.05;
+    margin: 0 0 4pt;
+    letter-spacing: -0.02em;
+    color: var(--primary-deep);
+    font-weight: 800;
+  }
+  .tagline {
+    font-size: 12pt;
+    color: var(--primary);
+    margin: 0 0 8pt;
+    font-style: italic;
+  }
+  .meta {
+    font-size: 9pt;
+    color: var(--muted);
+    margin: 0;
+    display: flex;
+    gap: 12pt;
+    flex-wrap: wrap;
+  }
+  .meta span { display: inline-flex; align-items: baseline; }
+  .meta b { color: var(--ink); font-weight: 600; }
+  h2 {
+    font-size: 11pt;
+    margin: 18pt 0 6pt;
+    color: var(--primary-deep);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-weight: 700;
+    border-bottom: 1pt solid var(--rule);
+    padding-bottom: 2pt;
+  }
+  h3 {
+    font-size: 10.5pt;
+    margin: 10pt 0 3pt;
+    color: var(--ink);
+    font-weight: 700;
+  }
+  p { margin: 0 0 6pt; }
+  ul { margin: 0 0 8pt; padding-left: 16pt; }
+  li { margin-bottom: 3pt; }
+  li strong { color: var(--primary-deep); }
+  .card {
+    background: var(--bg-card);
+    border-left: 3pt solid var(--primary);
+    padding: 8pt 12pt;
+    margin: 4pt 0 8pt;
+    border-radius: 0 4pt 4pt 0;
+  }
+  .card-future {
+    background: var(--accent-soft);
+    border-left: 3pt solid var(--accent-deep);
+  }
+  .pill {
+    display: inline-block;
+    padding: 1pt 7pt;
+    border-radius: 8pt;
+    background: var(--bg-card);
+    color: var(--primary-deep);
+    font-size: 8.5pt;
+    font-weight: 700;
+    margin-right: 3pt;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+  }
+  .pill-good { background: var(--accent-soft); color: var(--accent-deep); }
+  .pill-warn { background: #fff0e0; color: #c0541a; }
+  .pill-bad  { background: #ffe5e5; color: #b22020; }
+  .cta {
+    margin: 14pt 0;
+    padding: 12pt 16pt;
+    background: var(--primary-deep);
+    color: #fff;
+    border-radius: 6pt;
+    display: flex;
+    flex-direction: column;
+    gap: 4pt;
+  }
+  .cta .label {
+    font-size: 8.5pt;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    opacity: 0.7;
+  }
+  .cta a {
+    color: #fff;
+    font-weight: 700;
+    font-size: 13pt;
+    text-decoration: none;
+    word-break: break-all;
+  }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14pt;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 9.5pt;
+    margin: 4pt 0 8pt;
+  }
+  th {
+    background: var(--primary-deep);
+    color: #fff;
+    padding: 4pt 8pt;
+    text-align: left;
+    font-size: 8.5pt;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  td {
+    padding: 3pt 8pt;
+    border-bottom: 0.5pt solid var(--rule);
+  }
+  tr:nth-child(even) td { background: #faf3ec; }
+  .footer {
+    margin-top: 22pt;
+    padding-top: 10pt;
+    border-top: 1pt solid var(--rule);
+    font-size: 8.5pt;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+  }
+  @media print {
+    body { padding: 0; }
+    .pagebreak { page-break-before: always; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Stacko</h1>
+  <p class="tagline">Apila ingredientes con físicas reales y alcanza la línea de meta antes de que el timer la suba al techo.</p>
+  <p class="meta">
+    <span><b>Tipo</b>&nbsp;·&nbsp;Casual / Habilidad / Survival</span>
+    <span><b>Plataforma</b>&nbsp;·&nbsp;Web mobile-first (Phaser 4 + Matter.js)</span>
+    <span><b>Estado</b>&nbsp;·&nbsp;Prototipo jugable</span>
+    <span><b>Sesión</b>&nbsp;·&nbsp;~30 s – 3 min</span>
+  </p>
+</header>
+
+<h2>Concepto</h2>
+<p>
+  Un slider horizontal viaja por la parte alta de la pantalla con ingredientes que entran desde un
+  lado al azar. Un toque suelta la pieza; las físicas hacen el resto. Una línea horizontal punteada
+  marca la altura mínima que debe alcanzar tu torre para puntuar una pila. Al inicio de cada tema la
+  línea sale baja y con 4-5 piezas ya cuenta; conforme el timer avanza, la línea sube hasta el techo
+  y exige torres mucho más altas. El objetivo único es <strong>encadenar el máximo número de pilas
+  dentro del tiempo disponible</strong> antes de que el timer expire o la torre se desplome.
+</p>
+
+<h2>Pilares de Diseño</h2>
+<div class="grid-2">
+  <div>
+    <h3>1. Precisión legible</h3>
+    <p>
+      Cada drop genera un valor firmado según la dirección del slider: positivo = se pasó del centro,
+      negativo = se quedó corto. El popup flota junto a la pieza al caer y comunica al instante el
+      error en una unidad estable que el jugador puede aprender.
+    </p>
+  </div>
+  <div>
+    <h3>2. Castigo acumulado</h3>
+    <p>
+      Cada error suma magnitud al <em>stability index</em>. Mientras esté por debajo de 0, colocar
+      una pieza nueva aplica fuerza horizontal e impulso angular a las anteriores. Una pila limpia se
+      mantiene quieta; una pila descuidada empieza a vibrar sola.
+    </p>
+  </div>
+  <div>
+    <h3>3. Recompensa direccional</h3>
+    <p>
+      Caer dentro del 2.5 % del centro = <span class="pill pill-good">0.00 verde</span>. Premio:
+      <strong>+2 s</strong> al timer + flash verde con escala. La línea objetivo es monotónica, así
+      que el bonus de tiempo no la hace bajar — la mantiene quieta. Doble recompensa para el centro.
+    </p>
+  </div>
+  <div>
+    <h3>4. Timer ⇄ línea de meta</h3>
+    <p>
+      Sin gates por número de pilas. Mientras el timer del tema corre, sigues apilando. La línea
+      sube en función del timer; cuando expira, el juego avanza al siguiente tema arrastrando la
+      velocidad acumulada. Una torre que colapsa = game over inmediato.
+    </p>
+  </div>
+</div>
+
+<h2>Mecánica de Drop · Bandas de Precisión</h2>
+<div class="card">
+  <strong>Valor firmado redondeado a 2 decimales</strong>, categorizado por color:
+  <ul>
+    <li><span class="pill pill-good">0.00 verde</span> <strong>±2.5 % del centro</strong> · <strong>+2 s</strong> al timer + flash verde con escala. Recupera 0.05 del stability index (cap 0).</li>
+    <li><span class="pill pill-warn">±0.01 – ±0.10 naranja</span> <strong>Drop bueno pero no perfecto</strong> · El stability index baja, la torre empieza a temblar levemente.</li>
+    <li><span class="pill pill-bad">±0.11+ rojo</span> <strong>Drop malo</strong> · Castigo fuerte al stability index, wobble notable, riesgo de colapso inminente.</li>
+  </ul>
+</div>
+
+<h2>Mecánica de Completar · Línea Objetivo</h2>
+<div class="card">
+  Línea horizontal discontinua dibujada en runtime sobre el fondo. Su posición Y se interpola
+  linealmente desde un offset bajo (~5 piezas pequeñas valen) hasta uno alto (~12-15 piezas con el
+  shrink aplicado) a lo largo del timer del tema. La pila se considera completa cuando la altura
+  predicha de la torre alcanza la línea — no usa la posición física, así el wobble no penaliza
+  injustamente. El recipe se cicla indefinidamente para que cualquier altura sea siempre alcanzable.
+  La línea es <strong>monotónica</strong>: nunca baja, ni siquiera cuando el timer sube por bonus.
+</div>
+
+<h2>Capas de Dificultad Skill-Based</h2>
+<table>
+  <tr><th>Capa</th><th>Qué hace</th><th>Cómo se contrarresta</th></tr>
+  <tr><td>Línea objetivo creciente</td><td>Sube con el timer del tema, de baja a casi el HUD.</td><td>Encadena rápido al inicio para acumular puntos baratos.</td></tr>
+  <tr><td>Shrink intra-plato</td><td>Cada pieza dentro de un plato es 0.96× la anterior (cap 0.55×).</td><td>Apunta más fino conforme avanza la pila.</td></tr>
+  <tr><td>Velocidad sinusoidal</td><td>El slider acelera al pasar por el centro (×1.0 bordes, ×1.4 centro).</td><td>Anticipa el pico: suelta antes de la aceleración.</td></tr>
+  <tr><td>Ramp por pila</td><td>Tras cada pila completada el slider arranca un 10 % más rápido.</td><td>Recalibra el timing antes del primer drop del plato.</td></tr>
+  <tr><td>Cross-theme accel</td><td>Cambio de tema = +1 ramp adicional sobre la velocidad acumulada.</td><td>Llegar al icecream rápido = empieza muy rápido.</td></tr>
+  <tr><td>Dirección random</td><td>Cada pieza decide L→R o R→L al azar.</td><td>Lee el signo del popup como feedback de tu lado débil.</td></tr>
+  <tr><td>Pieza fantasma</td><td>El slider parpadea en alpha (sólo en burger e icecream).</td><td>Memoriza la trayectoria, no dependas del visual al final.</td></tr>
+</table>
+
+<h3>Intensidad del Parpadeo por Tema</h3>
+<table>
+  <tr><th>Tema</th><th>Parpadeo</th><th>Ciclo</th><th>Alpha mínimo</th></tr>
+  <tr><td>Cake</td><td>—</td><td>—</td><td>1.00 (constante)</td></tr>
+  <tr><td>Hamburger</td><td>Suave</td><td>280 ms</td><td>0.55</td></tr>
+  <tr><td>Ice Cream</td><td>Agresivo</td><td>180 ms</td><td>0.30</td></tr>
+</table>
+
+<div class="pagebreak"></div>
+
+<h2>Progresión por Temas</h2>
+<table>
+  <tr><th>Tema</th><th>Timer</th><th>Ingredientes</th><th>Velocidad base</th><th>Notas</th></tr>
+  <tr><td>Cake</td><td>75 s</td><td>12 capas (base + fillers + nata)</td><td>200 px/s</td><td>Tutorial implícito · sin parpadeo</td></tr>
+  <tr><td>Hamburger</td><td>90 s</td><td>15 capas (pan + carne fija + fillers + pan)</td><td>Hereda + ×1.10</td><td>Parpadeo suave · estructura más alta</td></tr>
+  <tr><td>Ice Cream</td><td>60 s</td><td>12 capas (barquillo + bolas)</td><td>Hereda + ×1.10</td><td>Timer corto · parpadeo agresivo · piezas ligeras</td></tr>
+</table>
+
+<h2>Flujo de Sesión</h2>
+<ol>
+  <li>Arranca en <strong>Cake</strong> con 75 s. Slider lento, sin parpadeo, línea cerca del suelo.</li>
+  <li>Apilas hasta tocar la línea → <strong>“+1 cake!”</strong> verde, torre se limpia, próximo slider más rápido. La línea va subiendo discreta.</li>
+  <li>Cuando el timer llega a 0, transición <strong>NEW: Hamburger!</strong> y arranca el siguiente tema con velocidad ya acumulada + bump, línea reseteada al offset bajo.</li>
+  <li>Repite con burger → ice cream. Tras el timer de icecream, fin del run con desglose por tema.</li>
+  <li>Game over inmediato si una torre se desploma en cualquier momento.</li>
+</ol>
+
+<h2>Progresión y Retención (Roadmap)</h2>
+<p>
+  El núcleo está cerrado en 3 temas con timer + línea creciente. La estrategia de retención se
+  apoya en tres capas que extienden el ciclo más allá del run de 2-3 minutos.
+</p>
+
+<h3>Capa 1 · Extensiones de mecánica core</h3>
+<div class="card card-future">
+  <strong>Centro vivo</strong> — la línea vertical de referencia para el 0.00 no es fija en el centro
+  de pantalla, sino donde cae la <strong>primera pieza (base)</strong> del plato. Una base mal puesta
+  hereda su descentrado al resto de drops. Implementación: línea discontinua renderizada
+  dinámicamente, no hardcoded en el PNG. Premia colocar bien la base.
+</div>
+<div class="card card-future">
+  <strong>Modo combo · plato limpio</strong> — si terminas un plato entero sin un solo drop rojo
+  (todo verde y naranja), el siguiente plato arranca con <strong>+5 s</strong> sobre el timer del
+  tema. Premia la consistencia, no sólo los perfects aislados.
+</div>
+
+<h3>Capa 2 · Meta-game (sesión a sesión)</h3>
+<ul>
+  <li><strong>Best score por tema</strong> persistido en LocalStorage (ya implementado). Visible en game over y en la splash.</li>
+  <li><strong>Daily challenge:</strong> seed compartido del día (mismo orden de ingredientes y misma dirección del slider para todos). Botón “share your score” con clipboard. No requiere backend.</li>
+  <li><strong>Logros locales:</strong> <em>10 perfects en una sesión</em>, <em>plato limpio sin rojos</em>, <em>llega a icecream sin caer</em>, <em>icecream completado al 100 %</em>. Toast al desbloquear, lista en una pantalla de Stats.</li>
+  <li><strong>Endless mode:</strong> tras superar icecream, la línea sigue subiendo y la velocidad acumulando indefinidamente hasta el colapso. Pensado como “mode hard” opt-in desde la splash.</li>
+  <li><strong>Modificadores de run:</strong> selectores desde la splash (sin viento aleatorio — todos bajo control del usuario): <em>solo 1 dirección</em>, <em>shrink agresivo</em>, <em>parpadeo desde cake</em>. Cada modificador desbloquea un sello visual al ganar.</li>
+</ul>
+
+<h3>Capa 3 · Contenido a futuro</h3>
+<ul>
+  <li><strong>Nuevos temas:</strong> sushi (rolls que se desestructuran fácil), pizza (porciones triangulares = wobble distinto), taco (apilado curvo). Cada uno aporta una variación de física específica.</li>
+  <li><strong>Skins de ingredientes:</strong> packs cosméticos desbloqueables tras hitos (e.g. red velvet, vegan burger, mochi). Cambian sólo arte, no mecánica.</li>
+  <li><strong>Time-of-day variants:</strong> recetas de desayuno / comida / cena que rotan con la hora real del dispositivo. Pequeño detalle para invitar a sesiones distintas a lo largo del día.</li>
+  <li><strong>Leaderboard global (opcional):</strong> mejor run total (suma de pilas a lo largo de los 3 temas) por semana. Requiere backend ligero — fuera de scope MVP.</li>
+</ul>
+
+<h2>HUD</h2>
+<ul>
+  <li><strong>Izquierda:</strong> score = pilas completadas en el tema actual.</li>
+  <li><strong>Centro arriba:</strong> timer mm:ss, blanco normal, verde durante el flash de perfect, rojo bajo 10 s.</li>
+  <li><strong>Centro abajo:</strong> barra de progreso del timer, naranja.</li>
+  <li><strong>Línea objetivo:</strong> discontinua blanca semi-transparente, sube en runtime con el timer.</li>
+  <li><strong>Popup precision:</strong> aparece junto a la pieza al caer, sube 50 px y se desvanece en 850 ms.</li>
+  <li><strong>Mensajes positivos:</strong> todos en verde (<code>#7ed957</code>): <code>+1 cake!</code>, <code>NEW: Burger!</code>, score del game over.</li>
+</ul>
+
+<h2>Controles</h2>
+<p>
+  <strong>Mobile (principal):</strong> un solo tap en cualquier punto de la pantalla suelta la pieza.
+  No hay deslizamiento ni multitouch. <code>touch-action: none</code> para que el navegador no
+  interfiera. Atajo de debug: tap en la zona de score salta al siguiente tema.
+</p>
+
+<h2>Estética</h2>
+<ul>
+  <li><strong>Tipografía:</strong> Lilita One — toda la UI y popups con estilo <em>shadowed text</em>.</li>
+  <li><strong>Ingredientes:</strong> PNGs reales de pasteles, hamburguesas y helados. Chamfer físico de 3 px.</li>
+  <li><strong>Fondo:</strong> ilustración cálida de cocina con la línea de centro discontinua.</li>
+  <li><strong>Colores semánticos:</strong> verde <code>#7ed957</code> = positivo, naranja <code>#ff8a3d</code> = warning, rojo <code>#ff5252</code> = malo, ámbar <code>#e57b1f</code> = progresión.</li>
+</ul>
+
+<div class="cta">
+  <span class="label">Prototipo jugable</span>
+  <a href="https://stacko-game.vercel.app/preview.html">stacko-game.vercel.app/preview.html</a>
+</div>
+
+<h2>Stack Técnico</h2>
+<p>
+  Phaser 4 (WebGL) · Matter.js (físicas reales) · Vite · TypeScript · Viewport líquido 390×844 con
+  DPR scaling · LocalStorage para best score por tema · Deploy Vercel · PWA-ready con icons 192/512.
+</p>
+
+<div class="footer">
+  <span>Stacko — Documento de concepto v1.0</span>
+  <span>Mayo 2026</span>
+</div>
+
+</body>
+</html>
